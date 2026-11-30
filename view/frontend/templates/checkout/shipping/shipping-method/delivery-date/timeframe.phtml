@@ -14,7 +14,7 @@ use Magento\Framework\View\Element\Template;
 ?>
 <label
     class="<?= $escaper->escapeHtml($css('block mb-2 p-2 hover:bg-black/5')) ?>"
-    :class="timeframe.cssClass">
+    :class="getTimeframeCssClass">
     <?= /* @noEscape */ $blockRenderer->html( $block, 'loki-checkout.shipping.delivery-date.timeframe.image') ?>
     <?= /* @noEscape */ $blockRenderer->html( $block, 'loki-checkout.shipping.delivery-date.timeframe.price') ?>
     <?= /* @noEscape */ $blockRenderer->html($block,  'loki-checkout.shipping.delivery-date.timeframe.input') ?>

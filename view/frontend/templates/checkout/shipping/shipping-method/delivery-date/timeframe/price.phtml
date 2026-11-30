@@ -15,8 +15,8 @@ if (empty($marker)) {
     $marker = '+';
 }
 ?>
-<template x-if="timeframe.price.amount">
+<template x-if="hasTimeframePrice">
     <div class="<?= $escaper->escapeHtml($css('float-right cursor-pointer text-sm pl-2', 'inner')) ?>">
-        <?= /** @noEscape */ $marker ?> <span x-money="timeframe.price.amount"></span>
+        <?= /** @noEscape */ $marker ?> <span x-money="getTimeframePrice"></span>
     </div>
 </template>

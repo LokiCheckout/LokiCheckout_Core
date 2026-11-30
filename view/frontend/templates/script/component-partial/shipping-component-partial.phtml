@@ -140,6 +140,27 @@ use Magento\Framework\View\Element\Template;
         isCurrentLocation() {
             return this.isCurrentValue(this.location.value);
         },
+        getTimeframeCssClass() {
+            return this.timeframe.cssClass ?? '';
+        },
+        getLocationCssClass() {
+            return this.location.cssClass ?? '';
+        },
+        hasLocationCarrier() {
+            return !!this.location.carrier;
+        },
+        getTimeframePrice() {
+            // In cents: either {amount: cents} built in JavaScript, or a float as serialized by the PHP Timeframe
+            const price = this.timeframe.price;
+            if (price && typeof price === 'object') {
+                return Number(price.amount) || 0;
+            }
+
+            return Math.round((Number(price) || 0) * 100);
+        },
+        hasTimeframePrice() {
+            return this.getTimeframePrice() > 0;
+        },
         isCurrentLocationValue(locationId) {
             if (!locationId || !this.value || this.value.deliveryType !== 'pickup') {
                 return false;

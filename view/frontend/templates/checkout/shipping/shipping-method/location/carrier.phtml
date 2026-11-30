@@ -12,7 +12,7 @@ use Loki\Components\Location\Location;
 /** @var Escaper $escaper */
 
 ?>
-<template x-if="location.carrier">
+<template x-if="hasLocationCarrier">
     <div class="<?= $escaper->escapeHtml($css('pb-2 w-16', 'inner')) ?>">
         <img
             class="<?= $escaper->escapeHtml($css('', 'image')) ?>"
