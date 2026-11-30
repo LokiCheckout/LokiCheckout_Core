@@ -24,7 +24,7 @@ class AgreementsViewModel extends CheckoutViewModel
             return $step;
         }
 
-        return 'any';
+        return $this->getContext()->getStepNavigator()->getLastStep()->getCode();
     }
 
     /**
