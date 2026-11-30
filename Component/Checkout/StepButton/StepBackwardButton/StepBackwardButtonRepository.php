@@ -34,8 +34,7 @@ class StepBackwardButtonRepository extends ComponentRepository
             $this->getStepNavigator()->setPreviousStep();
         } catch (Exception $e) {
             $this->logger->error($e);
-            $this->getContext()->getGlobalMessageRegistry()->addError((string)__('Unable to go back to the previous step'));
-            return;
+            $this->getContext()->getMessageManager()->addErrorMessage(__('Unable to go back to the previous step'));
         }
     }
 
