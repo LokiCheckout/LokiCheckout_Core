@@ -134,11 +134,12 @@ use Magento\Framework\View\Element\Template;
             this.value = data;
             this.post(data);
         },
-        /*isCurrentLocation() {
-            const id = this.$el.getAttribute('value');
-
-            return this.isCurrentLocationValue(id);
-        },*/
+        isCurrentTimeframe() {
+            return this.isCurrentValue(this.timeframe.value);
+        },
+        isCurrentLocation() {
+            return this.isCurrentValue(this.location.value);
+        },
         isCurrentLocationValue(locationId) {
             if (!locationId || !this.value || this.value.deliveryType !== 'pickup') {
                 return false;

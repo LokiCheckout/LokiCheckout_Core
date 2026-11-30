@@ -16,6 +16,6 @@ use Magento\Framework\View\Element\Template;
     x-data-json="location.value"
     @change="saveLocation"
     :disabled="disabled"
-    :checked="isCurrentValue(location.value)"
+    :checked="isCurrentLocation"
     class="<?= $escaper->escapeHtml($css('mr-4')) ?>"
 />

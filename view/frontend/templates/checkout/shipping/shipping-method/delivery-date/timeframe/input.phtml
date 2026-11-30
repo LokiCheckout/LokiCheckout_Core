@@ -16,6 +16,6 @@ use Magento\Framework\View\Element\Template;
     x-data-json="timeframe.value"
     @change="saveTimeframe"
     :disabled="timeframe.disabled"
-    :checked="isCurrentValue(timeframe.value)"
+    :checked="isCurrentTimeframe"
     class="<?= $escaper->escapeHtml($css('mr-2')) ?>"
 />
