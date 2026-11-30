@@ -56,14 +56,4 @@ class ShippingAddressTitle implements ArgumentInterface
 
         return 'Enter a New Address';
     }
-
-    private function getCustomerSelectTitle(AbstractBlock $block): string
-    {
-        $title = $block->getCustomerSelectTitle();
-        if (!empty($title)) {
-            return $title;
-        }
-
-        return 'Select your Address';
-    }
 }
