@@ -1,25 +1,19 @@
-import {Field, PaymentMethod, PlaceOrderButton, SuccessPage} from '@loki-checkout/checkout-objects';
 import {setupCheckout} from '@loki/setup-checkout';
 import {test, expect} from '@loki/test';
-import coreConfig from '@loki-checkout/config';
+import config, {THEMES, withTheme} from './config/config';
+import {skipIfThemeIsMissing} from './helpers/core-objects';
 
-test.describe('logged-in customer', function()  {
+for (const theme of THEMES) test.describe(`logged-in customer (${theme})`, function () {
+  test.beforeEach(async ({page}) => skipIfThemeIsMissing(page, test, theme));
+
   test('login via AJAX', async function({page, context})  {
-    await setupCheckout(page, context, {
-      ...coreConfig,
-      customer: {
-        ...coreConfig.customer,
-        login: true
-      }
-    });
+    await setupCheckout(page, context, withTheme(config, theme, {customer: {login: true}}));
 
     await expect(page.locator('#loki-checkout-login')).toContainText('You are logged in as');
   });
 
   test('modal login', async function({page, context})  {
-    await setupCheckout(page, context, {
-      ...coreConfig
-    });
+    await setupCheckout(page, context, withTheme(config, theme));
 
     await page.locator('#loki-checkout-login-form-button').click();
 

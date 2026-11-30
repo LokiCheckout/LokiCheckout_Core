@@ -1,5 +1,22 @@
 import {expect, type Locator, type Page} from '@playwright/test';
 
+/**
+ * Skips the current test when a theme is not installed (like Hyvä in the GitLab CI image)
+ */
+export async function skipIfThemeIsMissing(page: Page, test, theme: string) {
+  if (!theme.startsWith('Hyva/')) {
+    return;
+  }
+
+  const response = await page.request.post(
+    '/loki_functional_tests/index/configure?token=' + encodeURIComponent(process.env.TEST_TOKEN || ''),
+    {form: {config: JSON.stringify({theme})}}
+  );
+  const data = await response.json().catch(() => ({}));
+  const errors: string[] = data.result?.theme?.errors ?? [];
+  test.skip(errors.some(error => error.includes('not found')), 'Theme "' + theme + '" is not installed');
+}
+
 export function getToken(): string {
   const token = process.env.TEST_TOKEN;
   if (!token) {

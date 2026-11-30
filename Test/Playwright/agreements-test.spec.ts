@@ -1,13 +1,13 @@
-import {Messages, PaymentMethod, PlaceOrderButton, ShippingMethod, SuccessPage} from '@loki-checkout/checkout-objects';
+import {PaymentMethod, PlaceOrderButton, ShippingMethod, SuccessPage} from '@loki-checkout/checkout-objects';
 import {setupCheckout} from '@loki/setup-checkout';
 import {test, expect} from '@loki/test';
-import coreConfig from '@loki-checkout/config';
-import merge from '@loki/util/merge';
+import config, {THEMES, withTheme} from './config/config';
+import {skipIfThemeIsMissing} from './helpers/core-objects';
 import type {Locator, Page} from '@playwright/test';
 
 const agreementTitle = 'Agree to terms and conditions';
 
-const agreementConfig = merge(coreConfig, {
+const agreementConfig = {
   profile: 'netherlands',
   agreement: {
     title: agreementTitle,
@@ -16,7 +16,7 @@ const agreementConfig = merge(coreConfig, {
   config: {
     'checkout/options/enable_agreements': 1,
   }
-});
+};
 
 function getAgreementCheckbox(page: Page): Locator {
   return page
@@ -37,9 +37,11 @@ async function prepareCheckout(page: Page) {
   await waitForLokiAjax(page, () => (new PaymentMethod(page, 'checkmo')).select());
 }
 
-test.describe('Terms and conditions', function () {
+for (const theme of THEMES) test.describe(`Terms and conditions (${theme})`, function () {
+  test.beforeEach(async ({page}) => skipIfThemeIsMissing(page, test, theme));
+
   test('should render the terms and conditions checkbox unchecked', async function ({page, context}) {
-    await setupCheckout(page, context, agreementConfig);
+    await setupCheckout(page, context, withTheme(config, theme, agreementConfig));
 
     const agreementCheckbox = getAgreementCheckbox(page);
     await expect(agreementCheckbox).toBeVisible();
@@ -47,7 +49,7 @@ test.describe('Terms and conditions', function () {
   });
 
   test('should not allow me to finalize the checkout without agreeing to the terms', async function ({page, context}) {
-    await setupCheckout(page, context, agreementConfig);
+    await setupCheckout(page, context, withTheme(config, theme, agreementConfig));
     await prepareCheckout(page);
 
     const agreementCheckbox = getAgreementCheckbox(page);
@@ -71,7 +73,7 @@ test.describe('Terms and conditions', function () {
   });
 
   test('should reject the order server-side without agreeing to the terms', async function ({page, context}) {
-    await setupCheckout(page, context, agreementConfig);
+    await setupCheckout(page, context, withTheme(config, theme, agreementConfig));
     await prepareCheckout(page);
 
     await expect(getAgreementCheckbox(page)).not.toBeChecked();
@@ -88,11 +90,11 @@ test.describe('Terms and conditions', function () {
 
     await new SuccessPage(page).expectNotToBeLoaded();
     await expect(page).toHaveURL(/\/checkout\/?(#.*)?$/);
-    await expect((new Messages(page)).getLocator()).toContainText('agree to the terms and conditions');
+    await expect(page.getByText(/the order wasn't placed.*agree to the terms and conditions/i)).toBeVisible();
   });
 
   test('should allow me to finalize the checkout when agreeing to the terms', async function ({page, context}) {
-    await setupCheckout(page, context, agreementConfig);
+    await setupCheckout(page, context, withTheme(config, theme, agreementConfig));
     await prepareCheckout(page);
 
     const agreementCheckbox = getAgreementCheckbox(page);

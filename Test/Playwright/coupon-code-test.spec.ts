@@ -1,18 +1,18 @@
 import {setupCheckout} from '@loki/setup-checkout';
 import {test, expect} from '@loki/test';
-import coreConfig from '@loki-checkout/config';
-import merge from '@loki/util/merge';
+import config, {THEMES, withTheme} from './config/config';
+import {skipIfThemeIsMissing} from './helpers/core-objects';
 import type {Locator, Page} from '@playwright/test';
 import {PaymentMethod, ShippingMethod} from '@loki-checkout/checkout-objects';
 
 const couponCode = 'LOKI-PLAYWRIGHT_10';
 
-const couponConfig = merge(coreConfig, {
+const couponConfig = {
   profile: 'netherlands',
   coupon_rule: {
     code: couponCode,
   },
-});
+};
 
 function getCouponComponent(page: Page): Locator {
   return page.locator('[x-data="LokiCheckoutCouponCodeComponent"]');
@@ -48,10 +48,12 @@ async function applyCouponCode(page: Page, value: string) {
   return input;
 }
 
-test.describe('Coupon code client-side validation', function () {
+for (const theme of THEMES) test.describe(`Coupon code client-side validation (${theme})`, function () {
+  test.beforeEach(async ({page}) => skipIfThemeIsMissing(page, test, theme));
+
   for (const [label, value] of [['empty', ''], ['whitespace-only', '   '], ['illegal', 'abc$%<script>']]) {
     test(`should not submit an ${label} coupon code`, async function ({page, context}) {
-      await setupCheckout(page, context, couponConfig);
+      await setupCheckout(page, context, withTheme(config, theme, couponConfig));
       const requests = trackLokiRequests(page);
 
       const input = await applyCouponCode(page, value);
@@ -64,7 +66,7 @@ test.describe('Coupon code client-side validation', function () {
   }
 
   test('should clear aria-invalid when typing again', async function ({page, context}) {
-    await setupCheckout(page, context, couponConfig);
+    await setupCheckout(page, context, withTheme(config, theme, couponConfig));
 
     const input = await applyCouponCode(page, 'abc$');
     await expect(input).toHaveAttribute('aria-invalid', 'true');
@@ -74,7 +76,7 @@ test.describe('Coupon code client-side validation', function () {
   });
 
   test('should submit a valid coupon code', async function ({page, context}) {
-    await setupCheckout(page, context, couponConfig);
+    await setupCheckout(page, context, withTheme(config, theme, couponConfig));
 
     const response = page.waitForResponse(/loki_components\/index\/html/);
     await applyCouponCode(page, `  ${couponCode}  `);
@@ -84,7 +86,9 @@ test.describe('Coupon code client-side validation', function () {
   });
 });
 
-test.describe('Coupon code updates the rest of the checkout', function () {
+for (const theme of THEMES) test.describe(`Coupon code updates the rest of the checkout (${theme})`, function () {
+  test.beforeEach(async ({page}) => skipIfThemeIsMissing(page, test, theme));
+
   async function submitCouponCode(page: Page, value: string) {
     const response = page.waitForResponse(/loki_components\/index\/html/);
     await applyCouponCode(page, value);
@@ -99,7 +103,7 @@ test.describe('Coupon code updates the rest of the checkout', function () {
 
   test('should update shipping methods and totals when applying a free shipping coupon', async function ({page, context}) {
     const freeShippingCode = 'LOKI-PLAYWRIGHT-FREESHIP';
-    await setupCheckout(page, context, merge(coreConfig, {
+    await setupCheckout(page, context, withTheme(config, theme, {
       profile: 'netherlands',
       config: {
         'carriers/flatrate/active': '1',
@@ -127,7 +131,7 @@ test.describe('Coupon code updates the rest of the checkout', function () {
 
   test('should switch to the free payment method when the grand total becomes zero', async function ({page, context}) {
     const freeOrderCode = 'LOKI-PLAYWRIGHT-FREEORDER';
-    await setupCheckout(page, context, merge(coreConfig, {
+    await setupCheckout(page, context, withTheme(config, theme, {
       profile: 'netherlands',
       config: {
         'carriers/flatrate/active': '1',

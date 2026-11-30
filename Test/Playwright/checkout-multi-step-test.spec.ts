@@ -1,11 +1,13 @@
 import {Field, ShippingMethod, PaymentMethod, PlaceOrderButton, SuccessPage, ShippingForwardButton} from '@loki-checkout/checkout-objects';
 import {setupCheckout} from '@loki/setup-checkout';
 import {test} from '@loki/test';
-import coreConfig from '@loki-checkout/config';
-import merge from '@loki/util/merge';
+import config, {THEMES, withTheme} from './config/config';
+import {skipIfThemeIsMissing} from './helpers/core-objects';
 
-test.describe('complete multi-step checkout', function () {
-  const currentConfig = merge(coreConfig, {
+for (const theme of THEMES) test.describe(`complete multi-step checkout (${theme})`, function () {
+  test.beforeEach(async ({page}) => skipIfThemeIsMissing(page, test, theme));
+
+  const currentConfig = withTheme(config, theme, {
     config: {
       'loki_checkout/general/theme': 'default',
     }

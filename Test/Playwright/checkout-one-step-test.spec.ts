@@ -1,16 +1,14 @@
 import {Field, ShippingMethod, PaymentMethod, PlaceOrderButton, SuccessPage} from '@loki-checkout/checkout-objects';
 import {setupCheckout} from '@loki/setup-checkout';
 import {test} from '@loki/test';
-import coreConfig from '@loki-checkout/config';
+import config, {THEMES, withTheme} from './config/config';
+import {skipIfThemeIsMissing} from './helpers/core-objects';
 
-test.describe('complete one-step checkout', function () {
+for (const theme of THEMES) test.describe(`complete one-step checkout (${theme})`, function () {
+  test.beforeEach(async ({page}) => skipIfThemeIsMissing(page, test, theme));
+
   test('should allow to me checkout completely', async function ({page,context}) {
-    await setupCheckout(page, context, {
-      ...coreConfig,
-      config: {
-        ...coreConfig.config,
-      }
-    });
+    await setupCheckout(page, context, withTheme(config, theme));
 
     const fields = {
       'customer.email': 'jane@example.com',
