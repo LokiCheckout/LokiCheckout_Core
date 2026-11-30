@@ -29,7 +29,6 @@ $agreement = $block->getAgreement();
     :data-valid="isValid"
     value="<?= $escaper->escapeHtml($agreement->getAgreementId()) ?>"
     @change="toggle"
-    <?php if ($agreement->getIsActive() === true): ?>checked<?php endif; ?>
     required
     aria-required="true"
     <?php if ($viewModel->isDisabled()): ?>disabled="disabled"<?php endif ?>
