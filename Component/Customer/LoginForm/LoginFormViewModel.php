@@ -10,6 +10,8 @@ use Loki\Components\Component\ComponentViewModel;
  */
 class LoginFormViewModel extends ComponentViewModel
 {
+    protected bool $skipValidation = true;
+
     public function getJsComponentName(): string
     {
         return 'LokiCheckoutLoginComponent';
