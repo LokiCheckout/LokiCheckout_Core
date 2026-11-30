@@ -48,8 +48,13 @@ class NewsletterChoice
 
     public function addSubscribedEmail(string $email): void
     {
+        $email = $this->normalize($email);
+        if ($email === '') {
+            return;
+        }
+
         $emails = $this->getSubscribedEmails();
-        $emails[] = $this->normalize($email);
+        $emails[] = $email;
         $this->checkoutSession->setData(self::SUBSCRIBED_EMAILS_SESSION_KEY, array_values(array_unique($emails)));
     }
 

@@ -35,4 +35,17 @@ class CheckoutSessionDataStub extends Session
 
         return $this;
     }
+
+    public function unsetData(?string $key = null): self
+    {
+        if ($key === null) {
+            $this->sessionData = [];
+
+            return $this;
+        }
+
+        unset($this->sessionData[$key]);
+
+        return $this;
+    }
 }
