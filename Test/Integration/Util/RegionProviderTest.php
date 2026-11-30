@@ -24,6 +24,19 @@ class RegionProviderTest extends TestCase
         $this->assertGreaterThan(0, $regionId);
     }
 
+    public function testGetRegionIdForRegionCode(): void
+    {
+        $regionId = $this->subject->getRegionId('US', 'TX');
+        $this->assertGreaterThan(0, $regionId);
+        $this->assertSame($this->subject->getRegionId('US', 'Texas'), $regionId);
+    }
+
+    public function testGetRegionIdForRegionCodeOfOtherCountry(): void
+    {
+        $regionId = $this->subject->getRegionId('DE', 'TX');
+        $this->assertSame(0, $regionId);
+    }
+
     public function testGetRegionIdForUnknownRegion(): void
     {
         $regionId = $this->subject->getRegionId('US', 'Nonexistent Region');
@@ -41,5 +54,16 @@ class RegionProviderTest extends TestCase
         $this->assertGreaterThan(0, (int)$address->getRegionId());
         $this->assertSame('California', $address->getData('region_code'));
         $this->assertSame('California', $address->getData('region'));
+    }
+
+    public function testSaveRegionCodeToAddress(): void
+    {
+        $addressFactory = ObjectManager::getInstance()->get(AddressFactory::class);
+        $address = $addressFactory->create();
+        $address->setCountryId('US');
+
+        $this->subject->saveRegionToAddress($address, 'CA');
+
+        $this->assertSame($this->subject->getRegionId('US', 'California'), (int)$address->getData('region_id'));
     }
 }

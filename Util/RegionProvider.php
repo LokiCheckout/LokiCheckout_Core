@@ -15,12 +15,21 @@ class RegionProvider
 
     public function getRegionId(string $countryId, string $regionName): int
     {
+        $regionId = $this->getRegionIdByField($countryId, 'default_name', $regionName);
+        if ($regionId > 0) {
+            return $regionId;
+        }
+
+        return $this->getRegionIdByField($countryId, 'code', $regionName);
+    }
+
+    private function getRegionIdByField(string $countryId, string $field, string $value): int
+    {
         $regionCollection = $this->regionCollectionFactory->create();
         $regionCollection->addFieldToFilter('country_id', ['eq' => $countryId]);
-        $regionCollection->addFieldToFilter('default_name', ['eq' => $regionName]);
-        $regionId = (int)$regionCollection->getFirstItem()->getId();
+        $regionCollection->addFieldToFilter($field, ['eq' => $value]);
 
-        return $regionId;
+        return (int)$regionCollection->getFirstItem()->getId();
     }
 
     public function saveRegionToAddress(AddressInterface $address, string $regionName)
