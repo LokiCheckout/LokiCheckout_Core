@@ -39,4 +39,27 @@ final class RegionRepositoryTest extends LokiCheckoutTestCase
         self::assertSame('Noord-Holland', $billing->getRegion());
         self::assertSame(0, (int)$billing->getRegionId());
     }
+
+    public function testSavingFreeformRegionResetsPreviousRegionId(): void
+    {
+        $quote = $this->getCart();
+        $billing = $quote->getBillingAddress();
+        $billing->setCountryId('US');
+        $regionProvider = $this->getObjectManager()->get(RegionProvider::class);
+        self::assertInstanceOf(RegionProvider::class, $regionProvider);
+        $regionId = $regionProvider->getRegionId('US', 'California');
+        self::assertGreaterThan(0, $regionId);
+        $repository = $this->getCheckoutComponent('loki-checkout.billing.address.region')->getRepository();
+        self::assertInstanceOf(RegionRepository::class, $repository);
+
+        $repository->saveValue($regionId);
+        self::assertSame((string)$regionId, $repository->getValue());
+
+        $billing->setCountryId('NL');
+        $repository->saveValue('Noord-Holland');
+
+        self::assertSame('Noord-Holland', $repository->getValue());
+        self::assertSame('Noord-Holland', $billing->getRegion());
+        self::assertSame(0, (int)$billing->getRegionId());
+    }
 }

@@ -8,20 +8,24 @@ class RegionRepository extends AddressFieldRepository
 {
     public function getValue(): mixed
     {
-        $regionId = (string)$this->getAddressState()->get('region_id');
+        $regionId = $this->getAddressState()->get('region_id');
         if (is_numeric($regionId) && $regionId > 0) {
-            return $regionId;
+            return (string)$regionId;
         }
 
-        return (string)$this->getAddressState()->get('region');
+        $region = $this->getAddressState()->get('region');
+
+        return is_scalar($region) ? (string)$region : '';
     }
 
     public function saveValue(mixed $value): void
     {
         if (is_numeric($value)) {
             $this->getAddressState()->set('region_id', (string)$value);
+        } else {
+            $this->getAddressState()->set('region_id', '0');
         }
 
-        $this->getAddressState()->set('region', (string)$value);
+        $this->getAddressState()->set('region', is_scalar($value) ? (string)$value : '');
     }
 }
