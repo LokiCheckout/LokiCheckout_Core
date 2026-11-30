@@ -4,7 +4,7 @@ namespace LokiCheckout\Core\Plugin;
 
 use LokiCheckout\Core\Component\Checkout\Sidebar\Preview\ShippingDetails\ShippingDetailsViewModel;
 use LokiCheckout\Core\Shipment\ShippingAddressResolverListing;
-use Magento\Quote\Model\Quote\Address;
+use Magento\Quote\Api\Data\AddressInterface;
 
 class ReplaceAddressLabelWhenLocationPlugin
 {
@@ -18,7 +18,7 @@ class ReplaceAddressLabelWhenLocationPlugin
     {
         foreach ($this->shippingAddressResolverListing->getResolvers() as $resolver) {
             $address = $resolver->resolve();
-            if ($address instanceof Address) {
+            if ($address instanceof AddressInterface) {
                 return (string)__($this->addressLabel);
             }
         }

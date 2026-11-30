@@ -2,10 +2,13 @@
 
 namespace LokiCheckout\Core\Shipment;
 
-use Magento\Quote\Model\Quote\Address;
+use Magento\Quote\Api\Data\AddressInterface;
 
 class ShippingAddressResolverListing
 {
+    /**
+     * @param ShippingAddressResolverInterface[] $shippingAddressResolvers
+     */
     public function __construct(
         private readonly array $shippingAddressResolvers = [],
     ) {
@@ -24,7 +27,7 @@ class ShippingAddressResolverListing
         $resolvers = $this->getResolvers();
         foreach ($resolvers as $resolver) {
             $address = $resolver->resolve();
-            if ($address instanceof Address) {
+            if ($address instanceof AddressInterface) {
                 return true;
             }
         }

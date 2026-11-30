@@ -4,6 +4,7 @@ namespace LokiCheckout\Core\Test\Integration\Util\Checkout;
 
 use LokiCheckout\Core\Test\Integration\LokiCheckoutTestCase;
 use LokiCheckout\Core\Util\Checkout\UpdatePickupAddress;
+use Magento\Quote\Api\Data\AddressInterface;
 use Magento\Quote\Model\Quote\Address;
 use Magento\Quote\Test\Fixture\GuestCart;
 use Magento\TestFramework\Fixture\AppArea;
@@ -38,6 +39,33 @@ final class UpdatePickupAddressTest extends LokiCheckoutTestCase
         self::assertSame('NL', $shipping->getCountryId());
         self::assertSame('Utrecht', $quote->getBillingAddress()->getCity());
         self::assertSame(0, $shipping->getSameAsBilling());
-        self::assertFalse($shipping->getSaveInAddressBook());
+        self::assertSame(0, $shipping->getSaveInAddressBook());
+    }
+
+    public function testPickupAcceptsAnyAddressInterfaceImplementation(): void
+    {
+        $quote = $this->getCart();
+        $shipping = $quote->getShippingAddress();
+        $shipping->setFirstname('Alex')->setCity('Utrecht');
+
+        $pickup = $this->createConfiguredMock(AddressInterface::class, [
+            'getCompany' => 'Parcel Shop',
+            'getStreet' => ['Damrak 1'],
+            'getCity' => 'Amsterdam',
+            'getPostcode' => '1012AB',
+            'getCountryId' => 'NL',
+        ]);
+
+        $subject = $this->getObjectManager()->get(UpdatePickupAddress::class);
+        self::assertInstanceOf(UpdatePickupAddress::class, $subject);
+        $subject->update($pickup);
+
+        self::assertSame('Alex', $shipping->getFirstname());
+        self::assertSame('Parcel Shop', $shipping->getCompany());
+        self::assertSame(['Damrak 1'], $shipping->getStreet());
+        self::assertSame('Amsterdam', $shipping->getCity());
+        self::assertSame('1012AB', $shipping->getPostcode());
+        self::assertSame('NL', $shipping->getCountryId());
+        self::assertSame(0, $shipping->getSameAsBilling());
     }
 }

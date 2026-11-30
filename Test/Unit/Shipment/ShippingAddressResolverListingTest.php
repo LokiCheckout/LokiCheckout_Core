@@ -4,6 +4,7 @@ namespace LokiCheckout\Core\Test\Unit\Shipment;
 
 use LokiCheckout\Core\Shipment\ShippingAddressResolverInterface;
 use LokiCheckout\Core\Shipment\ShippingAddressResolverListing;
+use Magento\Quote\Api\Data\AddressInterface;
 use Magento\Quote\Model\Quote\Address;
 use PHPUnit\Framework\TestCase;
 
@@ -38,5 +39,14 @@ final class ShippingAddressResolverListingTest extends TestCase
 
         self::assertSame($resolvers, $listing->getResolvers());
         self::assertTrue($listing->resolves());
+    }
+
+    public function testResolvesAnyAddressInterfaceImplementation(): void
+    {
+        $resolver = $this->createMock(ShippingAddressResolverInterface::class);
+        $resolver->expects($this->once())->method('resolve')
+            ->willReturn($this->createMock(AddressInterface::class));
+
+        self::assertTrue((new ShippingAddressResolverListing([$resolver]))->resolves());
     }
 }

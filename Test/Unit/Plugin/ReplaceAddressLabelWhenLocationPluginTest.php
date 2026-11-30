@@ -6,6 +6,7 @@ use LokiCheckout\Core\Component\Checkout\Sidebar\Preview\ShippingDetails\Shippin
 use LokiCheckout\Core\Plugin\ReplaceAddressLabelWhenLocationPlugin;
 use LokiCheckout\Core\Shipment\ShippingAddressResolverInterface;
 use LokiCheckout\Core\Shipment\ShippingAddressResolverListing;
+use Magento\Quote\Api\Data\AddressInterface;
 use Magento\Quote\Model\Quote\Address;
 use PHPUnit\Framework\TestCase;
 
@@ -38,5 +39,19 @@ final class ReplaceAddressLabelWhenLocationPluginTest extends TestCase
 
         self::assertSame('Shipping Address', $plugin->afterGetAddressLabel($subject, 'Shipping Address'));
         self::assertNull($plugin->afterGetAddressLabel($subject, null));
+    }
+
+    public function testUsesTheConfiguredLabelForAnyAddressInterfaceImplementation(): void
+    {
+        $resolver = $this->createMock(ShippingAddressResolverInterface::class);
+        $resolver->expects($this->once())->method('resolve')
+            ->willReturn($this->createMock(AddressInterface::class));
+        $plugin = new ReplaceAddressLabelWhenLocationPlugin(
+            new ShippingAddressResolverListing([$resolver]),
+            'Collection Point'
+        );
+        $subject = $this->createMock(ShippingDetailsViewModel::class);
+
+        self::assertSame('Collection Point', $plugin->afterGetAddressLabel($subject, 'Shipping Address'));
     }
 }
