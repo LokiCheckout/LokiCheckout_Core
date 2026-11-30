@@ -44,12 +44,19 @@ class ShippingMethodsRepository extends ComponentRepository
 
         $shippingAddress->setCollectShippingRates(true);
         $quote->collectTotals();
+        $shippingAmount = (float)$shippingAddress->getBaseShippingAmount();
 
         try {
             $availableMethods = $this->getContext()->getShippingMethodManagement()->getList($quote->getId());
         } catch (StateException|NoSuchEntityException $e) {
             $this->getGlobalMessageRegistry()->addError($e->getMessage());
             return [];
+        }
+
+        // Requesting the rates resets the shipping amount to the plain rate price, dropping fees of total collectors
+        if ($shippingAmount !== (float)$shippingAddress->getBaseShippingAmount()) {
+            $quote->setTotalsCollectedFlag(false);
+            $quote->collectTotals();
         }
 
         foreach ($availableMethods as $shippingMethod) {

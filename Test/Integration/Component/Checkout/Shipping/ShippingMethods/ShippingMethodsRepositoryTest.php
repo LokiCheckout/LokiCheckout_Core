@@ -5,10 +5,14 @@ namespace LokiCheckout\Core\Test\Integration\Component\Checkout\Shipping\Shippin
 use LokiCheckout\Core\Component\Checkout\Shipping\ShippingMethods\ShippingMethodsRepository;
 use LokiCheckout\Core\Test\Integration\LokiCheckoutTestCase;
 use LokiCheckout\Core\Test\Integration\Trait\SaveShippingAddressValues;
+use LokiCheckout\Core\ViewModel\CheckoutState;
 use Magento\Catalog\Test\Fixture\Product;
+use Magento\Framework\App\Config\MutableScopeConfigInterface;
 use Magento\Framework\Event\ManagerInterface;
+use Magento\Quote\Api\CartRepositoryInterface;
 use Magento\Quote\Test\Fixture\AddProductToCart;
 use Magento\Quote\Test\Fixture\GuestCart;
+use Magento\Store\Model\ScopeInterface;
 use Magento\TestFramework\Fixture\AppArea;
 use Magento\TestFramework\Fixture\Config as ConfigFixture;
 use Magento\TestFramework\Fixture\DataFixture;
@@ -73,6 +77,34 @@ final class ShippingMethodsRepositoryTest extends LokiCheckoutTestCase
         $repository->saveValue('missing_service');
         self::assertSame('', $address->getShippingMethod());
         self::assertSame('', $repository->getValue());
+    }
+
+    #[
+        ConfigFixture('carriers/flatrate/type', 'O', 'store', 'default'),
+        ConfigFixture('carriers/flatrate/price', 5, 'store', 'default'),
+    ]
+    public function testListingMethodsKeepsShippingAmountAndTotalsInSync(): void
+    {
+        $this->saveShippingAddressValues();
+        $quote = $this->getObjectManager()->get(CartRepositoryInterface::class)->getActive($this->getQuote()->getId());
+        $this->getObjectManager()->get(CheckoutState::class)->setQuote($quote);
+        $quote->getShippingAddress()->setShippingMethod('flatrate_flatrate')->setCollectShippingRates(true);
+        $quote->setTotalsCollectedFlag(false);
+        $quote->collectTotals();
+        $this->getObjectManager()->get(CheckoutState::class)->saveQuote($quote);
+        self::assertEquals(5, (float)$quote->getShippingAddress()->getShippingAmount());
+
+        $this->getObjectManager()->get(MutableScopeConfigInterface::class)
+            ->setValue('carriers/flatrate/price', 7, ScopeInterface::SCOPE_STORE, 'default');
+
+        self::assertArrayHasKey('flatrate_flatrate', $this->getRepository()->getShippingMethods());
+
+        $shippingAddress = $this->getQuote()->getShippingAddress();
+        self::assertEquals(7, (float)$shippingAddress->getShippingAmount());
+        self::assertEquals(
+            (float)$shippingAddress->getSubtotal() + (float)$shippingAddress->getShippingAmount(),
+            (float)$shippingAddress->getGrandTotal()
+        );
     }
 
     private function getRepository(): ShippingMethodsRepository
