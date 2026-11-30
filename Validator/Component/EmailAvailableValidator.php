@@ -28,7 +28,7 @@ class EmailAvailableValidator implements ValidatorInterface
         }
 
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            return ['Invalid email address'];
+            return [(string)__('Invalid email address')];
         }
 
         // Prevent customer account enumeration, also on Magento versions before 2.4.7

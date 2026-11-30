@@ -8,6 +8,8 @@ use Magento\Customer\Model\AccountManagement;
 use Magento\Framework\App\ObjectManager;
 use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Exception\NoSuchEntityException;
+use Magento\Framework\Phrase;
+use Magento\Framework\Phrase\RendererInterface;
 use Magento\TestFramework\Fixture\AppArea;
 use Magento\TestFramework\Fixture\Config as ConfigFixture;
 use PHPUnit\Framework\TestCase;
@@ -20,6 +22,24 @@ class EmailAvailableValidatorTest extends TestCase
     {
         $validator = ObjectManager::getInstance()->get(EmailAvailableValidator::class);
         $this->assertTrue($validator->validate(null));
+    }
+
+    public function testInvalidEmailMessageIsTranslated(): void
+    {
+        $originalRenderer = Phrase::getRenderer();
+        Phrase::setRenderer(new class implements RendererInterface {
+            public function render(array $source, array $arguments)
+            {
+                return '[translated] ' . end($source);
+            }
+        });
+
+        try {
+            $validator = ObjectManager::getInstance()->get(EmailAvailableValidator::class);
+            $this->assertSame(['[translated] Invalid email address'], $validator->validate('john'));
+        } finally {
+            Phrase::setRenderer($originalRenderer);
+        }
     }
 
     #[ConfigFixture(AccountManagement::GUEST_CHECKOUT_LOGIN_OPTION_SYS_CONFIG, 1, 'website')]
