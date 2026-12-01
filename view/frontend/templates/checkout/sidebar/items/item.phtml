@@ -23,10 +23,10 @@ if (empty($item)) {
     return;
 }
 
-$size = $block->getSize() ?? 125;
-$width = $block->getWidth() ?? $size;
-$height = $block->getHeight() ?? $size;
-$useOriginalRenderer = (bool)$block->getUseOriginalRenderer() ?? false;
+$size = (int)($block->getSize() ?? 125);
+$width = (int)($block->getWidth() ?? $size);
+$height = (int)($block->getHeight() ?? $size);
+$useOriginalRenderer = (bool)$block->getUseOriginalRenderer();
 
 $productRendererViewModel = $viewModelFactory->create(ProductRenderer::class);
 if ($useOriginalRenderer) {
