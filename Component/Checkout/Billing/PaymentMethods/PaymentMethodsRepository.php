@@ -6,6 +6,7 @@ use Magento\Checkout\Api\Exception\PaymentProcessingRateLimitExceededException;
 use Magento\Checkout\Api\PaymentSavingRateLimiterInterface;
 use Magento\Framework\Event\ManagerInterface;
 use Magento\Framework\Exception\InvalidArgumentException;
+use Magento\Framework\Exception\LocalizedException;
 use Magento\Payment\Model\Checks\ZeroTotal;
 use Magento\Payment\Model\Method\Free;
 use Magento\Quote\Api\Data\PaymentInterfaceFactory;
@@ -18,7 +19,9 @@ use Loki\Components\Component\ComponentRepository;
  */
 class PaymentMethodsRepository extends ComponentRepository
 {
-    private string $defaultPaymentMethod = '';
+    private ?string $defaultPaymentMethod = null;
+
+    private ?float $defaultPaymentMethodGrandTotal = null;
 
     public function __construct(
         private PaymentMethodManagementInterface $paymentMethodManagement,
@@ -44,30 +47,46 @@ class PaymentMethodsRepository extends ComponentRepository
 
     public function getDefaultPayment(): string
     {
-        if (!empty($this->defaultPaymentMethod)) {
+        $grandTotal = (float)$this->getQuote()->getBaseGrandTotal();
+        if ($this->defaultPaymentMethod !== null && $this->defaultPaymentMethodGrandTotal === $grandTotal) {
             return $this->defaultPaymentMethod;
         }
 
+        $this->defaultPaymentMethodGrandTotal = $grandTotal;
+        $this->defaultPaymentMethod = $this->resolveDefaultPayment();
+
+        return $this->defaultPaymentMethod;
+    }
+
+    private function resolveDefaultPayment(): string
+    {
         $paymentMethods = $this->getPaymentMethods();
         if ($paymentMethods === []) {
-            $this->defaultPaymentMethod = '';
-            return $this->defaultPaymentMethod;
+            return '';
         }
 
-        if (count($paymentMethods) === 1 && $paymentMethods[0]->getCode() === Free::PAYMENT_METHOD_FREE_CODE) {
-            $this->defaultPaymentMethod = Free::PAYMENT_METHOD_FREE_CODE;
-            return $this->defaultPaymentMethod;
+        if ($this->isZeroTotal()) {
+            foreach ($paymentMethods as $paymentMethod) {
+                if ($paymentMethod->getCode() === Free::PAYMENT_METHOD_FREE_CODE) {
+                    return Free::PAYMENT_METHOD_FREE_CODE;
+                }
+            }
+
+            return '';
         }
 
         if (false === $this->getContext()->getModuleConfig()->selectDefaultPaymentMethod()) {
-            $this->defaultPaymentMethod = '';
-            return $this->defaultPaymentMethod;
+            return '';
         }
 
         $firstPaymentMethod = array_shift($paymentMethods);
 
-        $this->defaultPaymentMethod = (string)$firstPaymentMethod->getCode();
-        return $this->defaultPaymentMethod;
+        return (string)$firstPaymentMethod->getCode();
+    }
+
+    private function isZeroTotal(): bool
+    {
+        return (float)$this->getQuote()->getBaseGrandTotal() < 0.0001;
     }
 
     public function getValue(): mixed
@@ -121,7 +140,12 @@ class PaymentMethodsRepository extends ComponentRepository
         $payment = $this->paymentFactory->create();
         $payment->setMethod($value);
 
-        $this->paymentMethodManagement->set($quote->getId(), $payment);
+        try {
+            $this->paymentMethodManagement->set($quote->getId(), $payment);
+        } catch (LocalizedException $exception) {
+            $this->component->getLocalMessageRegistry()->addError($exception->getMessage());
+            return;
+        }
 
         $this->eventManager->dispatch('loki_checkout_payment_method_update', [
             'method' => $value

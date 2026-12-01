@@ -19,7 +19,7 @@ class BillingStepViewModel extends AbstractStepViewModel
     {
         $quote = $this->getContext()->getCheckoutState()->getQuote();
         if (false === $quote->getGrandTotal() > 0) {
-            return 'Review'; // @todo: Test for this
+            return 'Review';
         }
 
         $titleBlock = $this->getBlock()?->getLayout()->getBlock('loki-checkout.steps.billing.title');
