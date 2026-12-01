@@ -5,12 +5,13 @@ use Loki\CssUtils\Util\CssClass;
 use Magento\Framework\Escaper;
 use Magento\Framework\View\Element\Template;
 
-/** @version 2.8.2 */
+/** @version 2.9.0 */
 /** @var Escaper $escaper */
 /** @var Template $block */
 /** @var CssClass $css */
 
 $buttons = (array)$block->getButtons();
+$badges = (array)$block->getBadges();
 $groupName = (string)preg_replace('/[^a-z0-9-]+/', '-', strtolower($block->getNameInLayout()));
 $groupLabel = __($block->getGroupLabel()) ?: __('Shipping methods');
 ?>
@@ -34,6 +35,11 @@ $groupLabel = __($block->getGroupLabel()) ?: __('Shipping methods');
                 class="<?= $escaper->escapeHtml($css('sr-only', 'radio-input')) ?>"
             />
             <?= $escaper->escapeHtml(__($buttonLabel)); ?>
+            <?php if (!empty($badges[$buttonId])): ?>
+                <span class="<?= $escaper->escapeHtml($css('inline-block ml-2 px-2 py-0.5 rounded-full text-xs bg-green-100 text-green-800', 'badge')) ?>">
+                    <?= $escaper->escapeHtml(__($badges[$buttonId])) ?>
+                </span>
+            <?php endif; ?>
         </label>
     <?php endforeach; ?>
 </div>
