@@ -5,8 +5,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [2.8.3] - 01 December 2026
 ### Fixed
-- Cast sidebar item image size arguments to integer to prevent TypeError with `xsi:type="number"`
+- Guests could not proceed to billing or place an order when the login form was moved into the email field
+- Agreements outside a step (e.g. sidebar) blocked the shipping step; they now belong to the last step
+- Active agreements were pre-checked and accepted agreements were read with the wrong key
+- Fees added by total collectors (e.g. delivery date fees) were dropped when listing shipping methods
+- Selected delivery timeframe and pickup location radios were never checked under Hyvä Alpine CSP
+- Timeframe surcharges (e.g. PostNL evening/noon fees) were not shown, and Alpine CSP warnings were raised
+- Region ID was not resolved from a region code (like TX) and not reset when saving a free-form region
+- Shipping address resolvers can return any address interface
+- Show an error when going back to the previous step fails
+- Empty emails are ignored when adding subscribed newsletter emails
+- TypeError in the sidebar when item image sizes were passed as strings
+- Translate the invalid email and coupon code messages and add missing nl_NL translations
+
+### Removed
+- Unused customer select title methods from the view model
 
 ## [2.8.2] - 23 November 2026
 ### Fixed
