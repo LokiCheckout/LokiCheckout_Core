@@ -6,6 +6,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.9.0] - 02 December 2026
+### Added
+- Shipping tabs can display an optional badge, such as “Most sustainable” on a pickup tab.
+
+### Changed
+- The Hyvä minicart checkout-link fix moved to LokiCheckout_Hyva. Move any theme override from `LokiCheckout_Core::script/hyva/fix-minicart-link.phtml` to `LokiCheckout_Hyva::script/fix-minicart-link.phtml`.
+
+### Fixed
+- Zero-total carts no longer auto-select a paid method when the free method is unavailable. The default payment method is recalculated when the grand total changes, and checkout shows an inline error if Magento rejects the selection.
+
 ## [2.8.3] - 01 December 2026
 ### Fixed
 - Guests could not proceed to billing or place an order when the login form was moved into the email field
