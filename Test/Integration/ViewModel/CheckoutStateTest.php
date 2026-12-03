@@ -2,11 +2,16 @@
 
 namespace LokiCheckout\Core\Test\Integration\ViewModel;
 
+use Loki\Components\Exception\RedirectException;
+use Loki\Components\Util\Ajax;
 use LokiCheckout\Core\ViewModel\CheckoutState;
+use Magento\Catalog\Model\Product;
 use Magento\Checkout\Api\TotalsInformationManagementInterface;
 use Magento\Framework\App\ObjectManager;
+use Magento\Framework\UrlInterface;
 use Magento\Quote\Api\Data\TotalsInterface;
 use Magento\Quote\Model\Quote;
+use Magento\Quote\Model\Quote\Item;
 use Magento\Quote\Model\QuoteFactory;
 use Magento\TestFramework\Fixture\AppArea;
 use PHPUnit\Framework\TestCase;
@@ -14,6 +19,38 @@ use PHPUnit\Framework\TestCase;
 #[AppArea('frontend')]
 class CheckoutStateTest extends TestCase
 {
+    public function testRemovingLastItemRedirectsInsteadOfCalculatingTotals(): void
+    {
+        $quote = $this->createQuote(1004);
+        $state = $this->createCheckoutState($quote, []);
+        $quote->removeItem(1);
+        $this->assertEmptyCartRedirect($state);
+    }
+
+    public function testRemovingLastItemRedirectsInsteadOfReturningCachedTotals(): void
+    {
+        $quote = $this->createQuote(1005);
+        $totals = $this->createMock(TotalsInterface::class);
+        $state = $this->createCheckoutState($quote, [$totals]);
+        $this->assertSame($totals, $state->calculateTotals());
+        $quote->removeItem(1);
+        $this->assertEmptyCartRedirect($state);
+    }
+
+    private function assertEmptyCartRedirect(CheckoutState $state): void
+    {
+        try {
+            $state->calculateTotals();
+            $this->fail('Expected empty cart to redirect instead of returning totals');
+        } catch (RedirectException $exception) {
+            $this->assertSame((string)__('No items in cart'), $exception->getMessage());
+            $this->assertSame(
+                ObjectManager::getInstance()->get(UrlInterface::class)->getUrl('checkout/cart'),
+                $exception->getUrl()
+            );
+        }
+    }
+
     public function testCalculateTotalsIsNotSharedBetweenInstances(): void
     {
         $totals1 = $this->createMock(TotalsInterface::class);
@@ -48,13 +85,17 @@ class CheckoutStateTest extends TestCase
     private function createCheckoutState(Quote $quote, array $totals): CheckoutState
     {
         $totalsInformationManagement = $this->createMock(TotalsInformationManagementInterface::class);
-        $totalsInformationManagement->expects($this->exactly(count($totals)))
-            ->method('calculate')
-            ->willReturnOnConsecutiveCalls(...$totals);
+        $calculate = $totalsInformationManagement->expects($this->exactly(count($totals)))->method('calculate');
+        if ($totals) {
+            $calculate->willReturnOnConsecutiveCalls(...$totals);
+        }
+        $ajax = $this->createMock(Ajax::class);
+        $ajax->method('isAjax')->willReturn(true);
 
         /** @var CheckoutState $checkoutState */
         $checkoutState = ObjectManager::getInstance()->create(CheckoutState::class, [
             'totalsInformationManagement' => $totalsInformationManagement,
+            'ajax' => $ajax,
         ]);
 
         $checkoutState->setQuoteId((int)$quote->getId());
@@ -67,6 +108,13 @@ class CheckoutStateTest extends TestCase
     {
         $quote = ObjectManager::getInstance()->get(QuoteFactory::class)->create();
         $quote->setId($quoteId);
+        $product = ObjectManager::getInstance()->create(Product::class);
+        $product->setId(1)->setSku('checkout-state-product')->setPrice(0)->setStatus(1);
+        $item = ObjectManager::getInstance()->create(Item::class);
+        $item->setQuote($quote)->setProduct($product)->setQty(1)->setId(1);
+        $quote->getItemsCollection()->load()->addItem($item);
+        $quote->setItemsQty(1);
+        $this->assertTrue($quote->hasItems());
         $quote->getShippingAddress()->setCountryId('NL');
         $quote->getBillingAddress()->setCountryId('NL');
 

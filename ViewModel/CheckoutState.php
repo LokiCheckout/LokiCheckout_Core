@@ -146,11 +146,15 @@ class CheckoutState implements ArgumentInterface
 
     public function calculateTotals(): TotalsInterface
     {
+        $quote = $this->getQuote();
+        if (!$quote->hasItems()) {
+            $this->handleQuoteNotFoundException((string)__('No items in cart'));
+        }
+
         if ($this->totals instanceof TotalsInterface) {
             return $this->totals;
         }
 
-        $quote = $this->getQuote();
         $shippingAddress = $quote->getShippingAddress();
 
         $totalsInformation = $this->totalsInformationFactory->create();
