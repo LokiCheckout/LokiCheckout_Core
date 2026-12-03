@@ -51,6 +51,7 @@
                         template="LokiCheckout_Core::checkout/other/recaptcha.phtml">
                         <arguments>
                             <argument name="form_id" xsi:type="string">customer_login</argument>
+                            <argument name="max_value_length" xsi:type="number">16384</argument>
                         </arguments>
 
                         <block
