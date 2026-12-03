@@ -5,7 +5,7 @@ namespace LokiCheckout\Core\Test\Integration\ViewModel;
 use Loki\Components\Exception\RedirectException;
 use Loki\Components\Util\Ajax;
 use LokiCheckout\Core\ViewModel\CheckoutState;
-use Magento\Catalog\Model\Product;
+use Magento\Catalog\Test\Fixture\Product as ProductFixture;
 use Magento\Checkout\Api\TotalsInformationManagementInterface;
 use Magento\Framework\App\ObjectManager;
 use Magento\Framework\UrlInterface;
@@ -14,9 +14,12 @@ use Magento\Quote\Model\Quote;
 use Magento\Quote\Model\Quote\Item;
 use Magento\Quote\Model\QuoteFactory;
 use Magento\TestFramework\Fixture\AppArea;
+use Magento\TestFramework\Fixture\DataFixture;
+use Magento\TestFramework\Fixture\DataFixtureStorageManager;
 use PHPUnit\Framework\TestCase;
 
 #[AppArea('frontend')]
+#[DataFixture(ProductFixture::class, as: 'product')]
 class CheckoutStateTest extends TestCase
 {
     public function testRemovingLastItemRedirectsInsteadOfCalculatingTotals(): void
@@ -108,8 +111,7 @@ class CheckoutStateTest extends TestCase
     {
         $quote = ObjectManager::getInstance()->get(QuoteFactory::class)->create();
         $quote->setId($quoteId);
-        $product = ObjectManager::getInstance()->create(Product::class);
-        $product->setId(1)->setSku('checkout-state-product')->setPrice(0)->setStatus(1);
+        $product = DataFixtureStorageManager::getStorage()->get('product');
         $item = ObjectManager::getInstance()->create(Item::class);
         $item->setQuote($quote)->setProduct($product)->setQty(1)->setId(1);
         $quote->getItemsCollection()->load()->addItem($item);

@@ -4,13 +4,17 @@ namespace LokiCheckout\Core\Test\Integration\Component\Checkout\Billing\Shipping
 
 use LokiCheckout\Core\Component\Checkout\Billing\ShippingAsBilling\ShippingAsBillingRepository;
 use LokiCheckout\Core\Test\Integration\LokiCheckoutTestCase;
+use Magento\Catalog\Test\Fixture\Product;
+use Magento\Quote\Test\Fixture\AddProductToCart;
 use Magento\Quote\Test\Fixture\GuestCart;
 use Magento\TestFramework\Fixture\AppArea;
 use Magento\TestFramework\Fixture\Config as ConfigFixture;
 use Magento\TestFramework\Fixture\DataFixture;
 
 #[AppArea('frontend')]
+#[DataFixture(Product::class, as: 'product')]
 #[DataFixture(GuestCart::class, as: 'cart')]
+#[DataFixture(AddProductToCart::class, ['cart_id' => '$cart.id$', 'product_id' => '$product.id$'])]
 #[ConfigFixture('loki_checkout/fields/enable_same_as_billing', 1, 'store', 'default')]
 final class ShippingAsBillingRepositoryTest extends LokiCheckoutTestCase
 {
