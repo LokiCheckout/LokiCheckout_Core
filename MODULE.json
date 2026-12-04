@@ -219,7 +219,7 @@
     ],
     "tests": {
         "unit": 153,
-        "integration": 362,
+        "integration": 365,
         "functional": 53
     },
     "phpcs_severity": "9",
