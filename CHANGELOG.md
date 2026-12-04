@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.9.1] - 04 December 2026
+### Fixed
+- Allow long tokens on checkout forms
+- Use real cart product fixtures
+- Reject empty carts before returning totals
+
 ## [2.9.0] - 02 December 2026
 ### Added
 - Shipping tabs can display an optional badge, such as “Most sustainable” on a pickup tab.
