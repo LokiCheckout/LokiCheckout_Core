@@ -220,7 +220,7 @@
     "tests": {
         "unit": 153,
         "integration": 365,
-        "functional": 53
+        "functional": 55
     },
     "phpcs_severity": "9",
     "phpstan_level": "1",
