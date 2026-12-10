@@ -32,7 +32,7 @@ $postcodePatterns = $viewModelFactory->create(PostcodePatterns::class);
 
         await sleep(30);
 
-        const countryComponent = Alpine.store('LokiCheckout').getComponentByFieldNameAndStep('country_id', component.step);
+        const countryComponent = Alpine.store('LokiCheckout').getSiblingComponentByFieldName(component, 'country_id');
         if (!countryComponent || !countryComponent.id) {
             return true;
         }

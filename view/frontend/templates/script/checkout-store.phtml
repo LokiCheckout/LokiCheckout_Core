@@ -76,6 +76,16 @@ $stepNavigator = $viewModelFactory->create(StepNavigator::class);
             getComponentByFieldNameAndStep(fieldName, step) {
                 return this.getComponentArrayByFieldNameAndStep(fieldName, step).find(() => true);
             },
+            getSiblingComponentByFieldName(component, fieldName) {
+                const components = this.getComponentArrayByFieldNameAndStep(fieldName, component.step);
+                const blockId = String(component.blockId || '');
+                const blockPrefix = blockId.includes('.') ? blockId.replace(/[^.]+$/, '') : '';
+                const sibling = components.find(candidate => {
+                    return blockPrefix && String(candidate.blockId || '').startsWith(blockPrefix);
+                });
+
+                return sibling || components[0];
+            },
             removeInvisibleComponents() {
                 return Alpine.store('LokiComponents').removeInvisibleComponents();
             },
