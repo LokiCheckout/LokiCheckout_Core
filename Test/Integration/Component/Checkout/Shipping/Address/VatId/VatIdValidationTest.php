@@ -20,7 +20,6 @@ class VatIdValidationTest extends LokiCheckoutTestCase
 {
     const BLOCK_NAME = 'loki-checkout.shipping.address.vat_id';
 
-    #[ConfigFixture('customer/address/taxvat_show', 'req')]
     #[ConfigFixture('customer/address/taxvat_show', 'req', 'store', 'default')]
     public function testComponentValidation(): void
     {

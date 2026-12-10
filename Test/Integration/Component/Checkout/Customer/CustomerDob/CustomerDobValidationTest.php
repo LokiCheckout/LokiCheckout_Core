@@ -21,7 +21,6 @@ class CustomerDobValidationTest extends LokiCheckoutTestCase
     const BLOCK_NAME = 'loki-checkout.customer.customer_dob';
 
     #[ConfigFixture('customer/address/dob_show', 'opt', 'store', 'default')]
-    #[ConfigFixture('customer/address/dob_show', 'opt')]
     public function testComponentNoValidators(): void
     {
         $this->getCart();
@@ -31,7 +30,6 @@ class CustomerDobValidationTest extends LokiCheckoutTestCase
     }
 
     #[ConfigFixture('customer/address/dob_show', 'req', 'store', 'default')]
-    #[ConfigFixture('customer/address/dob_show', 'req')]
     public function testComponentValidation(): void
     {
         $this->getCart();

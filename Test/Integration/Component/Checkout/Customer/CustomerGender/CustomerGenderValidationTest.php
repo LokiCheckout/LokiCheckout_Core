@@ -20,8 +20,7 @@ class CustomerGenderValidationTest extends LokiCheckoutTestCase
 {
     const BLOCK_NAME = 'loki-checkout.customer.customer_gender';
 
-    #[ConfigFixture('customer/address/gender_show', 'req', 'store', 'default')]
-    #[ConfigFixture('customer/address/gender_show', 'opt')]
+    #[ConfigFixture('customer/address/gender_show', 'opt', 'store', 'default')]
     public function testComponentNoValidators(): void
     {
         $this->getCart();
@@ -30,7 +29,6 @@ class CustomerGenderValidationTest extends LokiCheckoutTestCase
     }
 
     #[ConfigFixture('customer/address/gender_show', 'req', 'store', 'default')]
-    #[ConfigFixture('customer/address/gender_show', 'req')]
     public function testComponentValidation(): void
     {
         $this->getCart();

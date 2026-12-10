@@ -4,6 +4,7 @@ namespace LokiCheckout\Core\Component\Checkout\Customer\Dob;
 
 use LokiCheckout\Core\Component\Base\QuoteField\QuoteFieldViewModel;
 use LokiCheckout\Core\Validator\Component\DobValidator;
+use Magento\Store\Model\ScopeInterface;
 
 class DobViewModel extends QuoteFieldViewModel
 {
@@ -44,7 +45,10 @@ class DobViewModel extends QuoteFieldViewModel
 
     public function isRequired(): bool
     {
-        $showCompany = (string)$this->getContext()->getScopeConfig()->getValue('customer/address/dob_show');
+        $showCompany = (string)$this->getContext()->getScopeConfig()->getValue(
+            'customer/address/dob_show',
+            ScopeInterface::SCOPE_STORE
+        );
 
         if ($showCompany === 'req') {
             return true;

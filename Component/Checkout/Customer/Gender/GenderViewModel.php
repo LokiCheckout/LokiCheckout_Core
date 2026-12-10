@@ -3,6 +3,7 @@
 namespace LokiCheckout\Core\Component\Checkout\Customer\Gender;
 
 use LokiCheckout\Core\Component\Base\QuoteField\QuoteFieldViewModel;
+use Magento\Store\Model\ScopeInterface;
 
 class GenderViewModel extends QuoteFieldViewModel
 {
@@ -13,7 +14,10 @@ class GenderViewModel extends QuoteFieldViewModel
 
     public function isRequired(): bool
     {
-        $showGender = (string)$this->getContext()->getScopeConfig()->getValue('customer/address/gender_show');
+        $showGender = (string)$this->getContext()->getScopeConfig()->getValue(
+            'customer/address/gender_show',
+            ScopeInterface::SCOPE_STORE
+        );
 
         if ($showGender === 'req') {
             return true;

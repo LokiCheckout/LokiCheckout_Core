@@ -20,7 +20,8 @@ class CompanyValidationTest extends LokiCheckoutTestCase
 {
     const BLOCK_NAME = 'loki-checkout.shipping.address.company';
 
-    #[ConfigFixture('customer/address/company_show', 'opt')]
+    #[ConfigFixture('customer/address/company_show', 'req')]
+    #[ConfigFixture('customer/address/company_show', 'opt', 'store', 'default')]
     public function testComponentNoValidators(): void
     {
         $this->getCart();
@@ -28,7 +29,7 @@ class CompanyValidationTest extends LokiCheckoutTestCase
         $this->assertComponentNoValidators(['required'], $component);
     }
 
-    #[ConfigFixture('customer/address/company_show', 'req')]
+    #[ConfigFixture('customer/address/company_show', 'req', 'store', 'default')]
     public function testComponentValidation(): void
     {
         $this->getCart();

@@ -20,7 +20,6 @@ class PrefixValidationTest extends LokiCheckoutTestCase
 {
     const BLOCK_NAME = 'loki-checkout.shipping.address.prefix';
 
-    #[ConfigFixture('customer/address/prefix_show', 'req')]
     #[ConfigFixture('customer/address/prefix_show', 'req', 'store', 'default')]
     public function testComponentValidation(): void
     {
