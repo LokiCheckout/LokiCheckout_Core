@@ -26,7 +26,7 @@ use Magento\TestFramework\Fixture\DataFixture;
 ]
 final class StreetLinesPageTest extends LokiCheckoutTestCase
 {
-    #[ConfigFixture('customer/address/street_lines', '2')]
+    #[ConfigFixture('customer/address/street_lines', '2', 'store', 'default')]
     public function testTwoStreetLines(): void
     {
         $this->dispatchToCheckout();
@@ -37,8 +37,19 @@ final class StreetLinesPageTest extends LokiCheckoutTestCase
         $this->assertStreetLineHasAccessibleName('shipping', 1);
     }
 
-    #[ConfigFixture('customer/address/street_lines', '3')]
+    #[ConfigFixture('customer/address/street_lines', '3', 'store', 'default')]
     public function testThreeStreetLines(): void
+    {
+        $this->dispatchToCheckout();
+        $this->assertComponentsOnPage(
+            ['loki-checkout.shipping.address.street2'],
+            ['loki-checkout.shipping.address.street3']
+        );
+    }
+
+    #[ConfigFixture('customer/address/street_lines', '2')]
+    #[ConfigFixture('customer/address/street_lines', '3', 'store', 'default')]
+    public function testStoreScopedStreetLines(): void
     {
         $this->dispatchToCheckout();
         $this->assertComponentsOnPage(
@@ -49,7 +60,7 @@ final class StreetLinesPageTest extends LokiCheckoutTestCase
 
     #[ConfigFixture('loki_checkout/general/theme', 'onestep', 'store', 'default')]
     #[ConfigFixture('loki_checkout/fields/enable_same_as_billing', '0', 'store', 'default')]
-    #[ConfigFixture('customer/address/street_lines', '2')]
+    #[ConfigFixture('customer/address/street_lines', '2', 'store', 'default')]
     public function testTwoStreetLinesForBilling(): void
     {
         $this->dispatchToCheckout();
@@ -62,7 +73,7 @@ final class StreetLinesPageTest extends LokiCheckoutTestCase
 
     #[ConfigFixture('loki_checkout/general/theme', 'onestep', 'store', 'default')]
     #[ConfigFixture('loki_checkout/fields/enable_same_as_billing', '0', 'store', 'default')]
-    #[ConfigFixture('customer/address/street_lines', '3')]
+    #[ConfigFixture('customer/address/street_lines', '3', 'store', 'default')]
     public function testThreeStreetLinesForBilling(): void
     {
         $this->dispatchToCheckout();

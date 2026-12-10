@@ -3,12 +3,16 @@
 namespace LokiCheckout\Core\Component\Checkout\Address\StreetLine;
 
 use LokiCheckout\Core\Component\Base\AddressField\AddressFieldViewModel;
+use Magento\Store\Model\ScopeInterface;
 
 class StreetLineViewModel extends AddressFieldViewModel
 {
     public function isAllowRendering(): bool
     {
-        $streetLines = (int)$this->getContext()->getScopeConfig()->getValue('customer/address/street_lines');
+        $streetLines = (int)$this->getContext()->getScopeConfig()->getValue(
+            'customer/address/street_lines',
+            ScopeInterface::SCOPE_STORE
+        );
 
         if ($this->getIndex() >= $streetLines) {
             return false;

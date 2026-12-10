@@ -6,6 +6,7 @@ use LokiCheckout\Core\Util\StreetLinesParser\StreetLinesParser;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\ObjectManagerInterface;
 use Magento\Quote\Api\Data\AddressInterface;
+use Magento\Store\Model\ScopeInterface;
 
 class StreetLinesFactory
 {
@@ -72,6 +73,6 @@ class StreetLinesFactory
 
     private function getNumberOfStreetLines(): int
     {
-        return (int)$this->scopeConfig->getValue('customer/address/street_lines');
+        return (int)$this->scopeConfig->getValue('customer/address/street_lines', ScopeInterface::SCOPE_STORE);
     }
 }

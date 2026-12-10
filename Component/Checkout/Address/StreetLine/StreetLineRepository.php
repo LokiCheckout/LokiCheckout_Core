@@ -3,6 +3,7 @@
 namespace LokiCheckout\Core\Component\Checkout\Address\StreetLine;
 
 use LokiCheckout\Core\Component\Base\AddressField\AddressFieldRepository;
+use Magento\Store\Model\ScopeInterface;
 
 /**
  * @method StreetLineContext getContext()
@@ -11,7 +12,10 @@ class StreetLineRepository extends AddressFieldRepository
 {
     public function getValue(): mixed
     {
-        $numberOfStreetLines = (int)$this->getContext()->getScopeConfig()->getValue('customer/address/street_lines');
+        $numberOfStreetLines = (int)$this->getContext()->getScopeConfig()->getValue(
+            'customer/address/street_lines',
+            ScopeInterface::SCOPE_STORE
+        );
 
         $street = (string)$this->getAddressState()->get('street');
         $countryId = (string)$this->getAddressState()->get('country_id');

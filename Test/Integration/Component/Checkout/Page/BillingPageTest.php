@@ -31,7 +31,7 @@ final class BillingPageTest extends LokiCheckoutTestCase
     #[ConfigFixture('customer/address/middlename_show', '1', 'store', 'default')]
     #[ConfigFixture('customer/address/suffix_show', '1', 'store', 'default')]
     #[ConfigFixture('customer/address/fax_show', '1', 'store', 'default')]
-    #[ConfigFixture('customer/address/street_lines', '4')]
+    #[ConfigFixture('customer/address/street_lines', '4', 'store', 'default')]
     #[ConfigFixture('payment/checkmo/active', '1', 'store', 'default')]
     #[ConfigFixture('payment/banktransfer/active', '1', 'store', 'default')]
     public function testComponentsOnPage(): void

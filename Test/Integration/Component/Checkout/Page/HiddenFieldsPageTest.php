@@ -31,7 +31,7 @@ final class HiddenFieldsPageTest extends LokiCheckoutTestCase
     #[ConfigFixture('customer/address/dob_show', '0', 'store', 'default')]
     #[ConfigFixture('customer/address/gender_show', '0', 'store', 'default')]
     #[ConfigFixture('customer/address/middlename_show', '0', 'store', 'default')]
-    #[ConfigFixture('customer/address/street_lines', '1')]
+    #[ConfigFixture('customer/address/street_lines', '1', 'store', 'default')]
     public function testComponentsNotOnPage(): void
     {
         $this->dispatchToCheckout();
@@ -57,7 +57,7 @@ final class HiddenFieldsPageTest extends LokiCheckoutTestCase
     #[ConfigFixture('loki_checkout/general/theme', 'onestep', 'store', 'default')]
     #[ConfigFixture('loki_checkout/fields/enable_same_as_billing', '0', 'store', 'default')]
     #[ConfigFixture('customer/address/company_show', '0', 'store', 'default')]
-    #[ConfigFixture('customer/address/street_lines', '1')]
+    #[ConfigFixture('customer/address/street_lines', '1', 'store', 'default')]
     public function testBillingComponentsNotOnPage(): void
     {
         $this->dispatchToCheckout();

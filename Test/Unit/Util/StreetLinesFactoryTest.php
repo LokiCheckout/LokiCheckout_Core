@@ -5,6 +5,7 @@ namespace LokiCheckout\Core\Test\Unit\Util;
 
 use LokiCheckout\Core\Util\StreetLinesParser\StreetLinesParser;
 use Magento\Framework\App\Config\ScopeConfigInterface;
+use Magento\Store\Model\ScopeInterface;
 use PHPUnit\Framework\TestCase;
 use LokiCheckout\Core\Test\Unit\Stub\SimpleObjectManager;
 use LokiCheckout\Core\Util\StreetLinesFactory;
@@ -196,7 +197,9 @@ class StreetLinesFactoryTest extends TestCase
     private function getScopeConfig(int $numberOfStreetlines = 2): ScopeConfigInterface
     {
         $mockup = $this->createMock(ScopeConfigInterface::class);
-        $mockup->method('getValue')->willReturn($numberOfStreetlines);
+        $mockup->method('getValue')
+            ->with('customer/address/street_lines', ScopeInterface::SCOPE_STORE)
+            ->willReturn($numberOfStreetlines);
 
         return $mockup;
     }
