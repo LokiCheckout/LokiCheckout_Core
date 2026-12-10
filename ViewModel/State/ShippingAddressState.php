@@ -6,6 +6,7 @@ use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Quote\Model\Quote\Address;
 use LokiCheckout\Core\Util\SameAddressService;
 use LokiCheckout\Core\ViewModel\CheckoutState;
+use Magento\Store\Model\ScopeInterface;
 
 class ShippingAddressState implements AddressStateInterface
 {
@@ -58,7 +59,7 @@ class ShippingAddressState implements AddressStateInterface
         $shippingAddress = $this->getShippingAddress();
 
         if (false === strlen((string)$shippingAddress->getCountryId()) > 0) {
-            $defaultCountryId = $this->scopeConfig->getValue('general/country/default');
+            $defaultCountryId = $this->scopeConfig->getValue('general/country/default', ScopeInterface::SCOPE_STORE);
             $shippingAddress->setCountryId($defaultCountryId);
         }
 

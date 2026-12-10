@@ -3,6 +3,7 @@
 namespace LokiCheckout\Core\Component\Checkout\Address\Region;
 
 use LokiCheckout\Core\Component\Base\AddressField\AddressFieldViewModel;
+use Magento\Store\Model\ScopeInterface;
 
 class RegionViewModel extends AddressFieldViewModel
 {
@@ -24,7 +25,7 @@ class RegionViewModel extends AddressFieldViewModel
         }
 
         $scopeConfig = $this->getContext()->getScopeConfig();
-        $countriesWithStateRequired = (string)$scopeConfig->getValue('general/region/state_required');
+        $countriesWithStateRequired = (string)$scopeConfig->getValue('general/region/state_required', ScopeInterface::SCOPE_STORE);
         if (empty($countriesWithStateRequired)) {
             return false;
         }

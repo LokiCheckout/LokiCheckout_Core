@@ -23,7 +23,7 @@ class BillingAddressStateTest extends LokiCheckoutTestCase
         return $this->getObjectManager()->get(BillingAddressState::class);
     }
 
-    #[ConfigFixture('general/country/default', 'NL')]
+    #[ConfigFixture('general/country/default', 'NL', 'store', 'default')]
     public function testGetAddressAppliesDefaultCountryAndFlags(): void
     {
         $this->getCart();

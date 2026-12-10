@@ -19,6 +19,7 @@ use Magento\Checkout\Api\TotalsInformationManagementInterface;
 use Magento\Quote\Api\Data\TotalsInterface;
 use Loki\Components\Exception\RedirectException;
 use Loki\Components\Util\Ajax;
+use Magento\Store\Model\ScopeInterface;
 
 class CheckoutState implements ArgumentInterface
 {
@@ -203,14 +204,14 @@ class CheckoutState implements ArgumentInterface
         $shippingAddress = $quote->getShippingAddress();
 
         if (!$shippingAddress->getCountryId()) {
-            $defaultCountryId = $this->scopeConfig->getValue('general/country/default');
+            $defaultCountryId = $this->scopeConfig->getValue('general/country/default', ScopeInterface::SCOPE_STORE);
             $shippingAddress->setCountryId($defaultCountryId);
         }
 
         $billingAddress = $quote->getBillingAddress();
 
         if (!$billingAddress->getCountryId()) {
-            $defaultCountryId = $this->scopeConfig->getValue('general/country/default');
+            $defaultCountryId = $this->scopeConfig->getValue('general/country/default', ScopeInterface::SCOPE_STORE);
             $billingAddress->setCountryId($defaultCountryId);
         }
 

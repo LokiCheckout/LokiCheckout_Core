@@ -14,6 +14,7 @@ use LokiCheckout\Core\Component\Base\Generic\CheckoutViewModel;
 use LokiCheckout\Core\Util\AddressRenderer;
 use LokiCheckout\Core\ViewModel\CheckoutState;
 use LokiCheckout\Core\ViewModel\State\ShippingAddressState;
+use Magento\Store\Model\ScopeInterface;
 
 class ShippingDetailsViewModel extends CheckoutViewModel
 {
@@ -101,6 +102,7 @@ class ShippingDetailsViewModel extends CheckoutViewModel
         $carrierTitle = trim(
             (string)$this->scopeConfig->getValue(
                 'carriers/' . $carrierCode . '/title',
+                ScopeInterface::SCOPE_STORE,
             ), " \f\n\r\t\v\x00"
         );
 

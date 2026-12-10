@@ -43,6 +43,7 @@ class EmailAvailableValidatorTest extends TestCase
     }
 
     #[ConfigFixture(AccountManagement::GUEST_CHECKOUT_LOGIN_OPTION_SYS_CONFIG, 1, 'website')]
+    #[ConfigFixture(AccountManagement::GUEST_CHECKOUT_LOGIN_OPTION_SYS_CONFIG, 1, 'store', 'default')]
     public function testWithExistingEmail(): void
     {
         $this->createCustomer('john@example.com');
@@ -58,6 +59,7 @@ class EmailAvailableValidatorTest extends TestCase
     }
 
     #[ConfigFixture(AccountManagement::GUEST_CHECKOUT_LOGIN_OPTION_SYS_CONFIG, 0, 'website')]
+    #[ConfigFixture(AccountManagement::GUEST_CHECKOUT_LOGIN_OPTION_SYS_CONFIG, 0, 'store', 'default')]
     public function testExistingEmailIsNotDisclosedWhenGuestCheckoutLoginIsDisabled(): void
     {
         $this->createCustomer('john@example.com');

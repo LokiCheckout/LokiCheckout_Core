@@ -10,6 +10,7 @@ use Magento\Framework\ObjectManagerInterface;
 use Magento\Quote\Api\Data\AddressInterface;
 use Magento\Quote\Api\Data\CartInterface;
 use Magento\Quote\Model\Quote;
+use Magento\Store\Model\ScopeInterface;
 use PHPUnit\Framework\TestCase;
 use LokiCheckout\Core\Config\Config;
 use Magento\TestFramework\Fixture\Config as ConfigFixture;
@@ -111,8 +112,8 @@ class ConfigTest extends TestCase
     public function testDefaultConfigValuesFromConfigXml()
     {
         $scopeConfig = ObjectManager::getInstance()->get(ScopeConfigInterface::class);
-        $this->assertSame('default', (string)$scopeConfig->getValue('loki_checkout/general/theme'));
-        $this->assertSame('0', (string)$scopeConfig->getValue('loki_checkout/debug/enable'));
+        $this->assertSame('default', (string)$scopeConfig->getValue('loki_checkout/general/theme', ScopeInterface::SCOPE_STORE));
+        $this->assertSame('0', (string)$scopeConfig->getValue('loki_checkout/debug/enable', ScopeInterface::SCOPE_STORE));
 
         $config = $this->getConfig();
         $this->assertEquals('default', $config->getSkin());

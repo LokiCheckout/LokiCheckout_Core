@@ -47,7 +47,7 @@ class EmailAvailableValidator implements ValidatorInterface
     {
         return (bool)$this->scopeConfig->getValue(
             self::XML_PATH_ENABLE_GUEST_CHECKOUT_LOGIN,
-            ScopeInterface::SCOPE_WEBSITE
+            ScopeInterface::SCOPE_STORE
         );
     }
 

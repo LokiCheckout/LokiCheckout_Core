@@ -23,7 +23,7 @@ class ShippingAddressStateTest extends LokiCheckoutTestCase
         return $this->getObjectManager()->get(ShippingAddressState::class);
     }
 
-    #[ConfigFixture('general/country/default', 'NL')]
+    #[ConfigFixture('general/country/default', 'NL', 'store', 'default')]
     public function testGetAddressAppliesDefaultCountryAndFlags(): void
     {
         $this->getCart();

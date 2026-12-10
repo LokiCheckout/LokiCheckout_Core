@@ -4,6 +4,7 @@ namespace LokiCheckout\Core\ViewModel\PaymentMethod;
 
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\View\Element\Block\ArgumentInterface;
+use Magento\Store\Model\ScopeInterface;
 
 /**
  * @api
@@ -17,11 +18,11 @@ class CheckMoneyOrder implements ArgumentInterface
 
     public function getPayableTo(): string
     {
-        return (string)$this->scopeConfig->getValue('payment/checkmo/payable_to');
+        return (string)$this->scopeConfig->getValue('payment/checkmo/payable_to', ScopeInterface::SCOPE_STORE);
     }
 
     public function getMailingAddress(): string
     {
-        return (string)$this->scopeConfig->getValue('payment/checkmo/mailing_address');
+        return (string)$this->scopeConfig->getValue('payment/checkmo/mailing_address', ScopeInterface::SCOPE_STORE);
     }
 }
