@@ -33,6 +33,15 @@ class IbanValidatorTest extends TestCase
         $this->assertContains($expectedMessage, $messages);
     }
 
+    public function testLowercaseAndFormattedIbanIsAccepted(): void
+    {
+        $ibanValidator = new IbanValidator();
+
+        $this->assertTrue($ibanValidator->validate('gb82west12345698765432'));
+        $this->assertTrue($ibanValidator->validate('GB82 WEST 1234 5698 7654 32'));
+        $this->assertTrue($ibanValidator->validate('de44 5001 0517 5407 3249 31'));
+    }
+
     public static function getTestValues()
     {
         return [
