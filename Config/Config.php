@@ -10,6 +10,7 @@ use Magento\Store\Model\ScopeInterface;
 use RuntimeException;
 use LokiCheckout\Core\Config\XmlConfig\Value\GridLayout;
 use LokiCheckout\Core\Config\XmlConfig\Value\GridLayout\Grid;
+use LokiCheckout\Core\Layout\CountrySpecificLayoutHandler;
 use LokiCheckout\Core\ViewModel\CheckoutState;
 
 class Config implements ArgumentInterface
@@ -130,6 +131,16 @@ class Config implements ArgumentInterface
             return '';
         }
 
+        $countryId = $this->getQuoteCountryId($addressType);
+        if ($countryId === '') {
+            return strtoupper(CountrySpecificLayoutHandler::UNKNOWN_COUNTRY_ID);
+        }
+
+        return $countryId;
+    }
+
+    private function getQuoteCountryId(string $addressType): string
+    {
         $quote = $this->checkoutState->getQuote();
         if ($quote->isVirtual()) {
             return (string)$quote->getBillingAddress()->getCountryId();

@@ -10,7 +10,9 @@ use Magento\Framework\App\ObjectManager;
 use Magento\Framework\View\Element\AbstractBlock;
 use Magento\Quote\Api\CartRepositoryInterface;
 use Magento\Quote\Test\Fixture\GuestCart as GuestCartFixture;
+use Magento\Store\Model\ScopeInterface;
 use Magento\TestFramework\Fixture\AppArea;
+use Magento\TestFramework\Fixture\Config;
 use Magento\TestFramework\Fixture\DataFixture;
 use Magento\TestFramework\Fixture\DataFixtureStorageManager;
 use Magento\TestFramework\Helper\Bootstrap;
@@ -44,5 +46,20 @@ class LayoutHandlesTest extends AbstractLayoutTestCase
         foreach ($expectedHandles as $expectedHandle) {
             $this->assertContains($expectedHandle, $actualHandles);
         }
+    }
+
+    #[Config('general/country/default', '', ScopeInterface::SCOPE_STORE)]
+    public function testForLayoutHandlesWithoutCountry(): void
+    {
+        $quote = ObjectManager::getInstance()->get(CheckoutState::class)->getQuote();
+        $quote->getShippingAddress()->setCountryId('');
+        $quote->getBillingAddress()->setCountryId('');
+
+        $layoutHandlerComposite = ObjectManager::getInstance()->get(LayoutHandlerComposite::class);
+        $actualHandles = $layoutHandlerComposite->getHandles(['checkout_index_index']);
+
+        $this->assertContains('loki_checkout_country_unknown', $actualHandles);
+        $this->assertContains('loki_checkout_skin_default_country_unknown', $actualHandles);
+        $this->assertEmpty(preg_grep('/country_us$/', $actualHandles));
     }
 }

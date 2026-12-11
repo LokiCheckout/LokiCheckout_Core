@@ -9,6 +9,8 @@ use LokiCheckout\Core\ViewModel\CheckoutState;
 
 class CountrySpecificLayoutHandler implements LayoutHandlerInterface
 {
+    public const UNKNOWN_COUNTRY_ID = 'unknown';
+
     public function __construct(
         private readonly CheckoutState $checkoutState
     ) {
@@ -16,10 +18,14 @@ class CountrySpecificLayoutHandler implements LayoutHandlerInterface
 
     public function get(array $handles): array
     {
+        if (false === $this->hasQuote()) {
+            return $handles;
+        }
+
         $shippingCountryId = $this->isVirtual() ? '' : $this->getShippingCountryId();
         $billingCountryId = $this->getBillingCountryId();
         if (empty($shippingCountryId) && empty($billingCountryId)) {
-            return $handles;
+            $billingCountryId = self::UNKNOWN_COUNTRY_ID;
         }
 
         if (empty($billingCountryId)) {
@@ -55,12 +61,22 @@ class CountrySpecificLayoutHandler implements LayoutHandlerInterface
     private function removeCurrentCountryHandles(array $handles): array
     {
         foreach ($handles as $handleId => $handle) {
-            if (preg_match('/country_([a-z]{2})(?![a-z])/', $handle)) {
+            if (preg_match('/country_([a-z]{2}|' . self::UNKNOWN_COUNTRY_ID . ')(?![a-z])/', $handle)) {
                 unset($handles[$handleId]);
             }
         }
 
         return $handles;
+    }
+
+    private function hasQuote(): bool
+    {
+        try {
+            $this->checkoutState->getQuote();
+            return true;
+        } catch (RedirectException $redirectException) {
+            return false;
+        }
     }
 
     private function isVirtual(): bool

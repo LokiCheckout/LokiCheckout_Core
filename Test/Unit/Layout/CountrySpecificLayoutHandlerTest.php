@@ -59,11 +59,32 @@ class CountrySpecificLayoutHandlerTest extends TestCase
         $this->assertEmpty(preg_grep('/shipping_address_country_/', $handles));
     }
 
-    public function testNoCountriesReturnsHandlesUnchanged(): void
+    public function testNoCountriesAddsUnknownCountryHandles(): void
     {
-        $handles = $this->getHandler('', '', true)->get(self::BASE_HANDLES);
+        $handles = $this->getHandler('', '', false)->get(self::BASE_HANDLES);
 
-        $this->assertSame(self::BASE_HANDLES, $handles);
+        $this->assertContains('loki_checkout_country_unknown', $handles);
+        $this->assertContains('loki_checkout_billing_address_country_unknown', $handles);
+        $this->assertContains('loki_checkout_skin_default_country_unknown', $handles);
+        $this->assertContains('loki_checkout_address_default_grid_country_unknown', $handles);
+        $this->assertEmpty(preg_grep('/shipping_address_country_/', $handles));
+    }
+
+    public function testVirtualQuoteWithoutBillingCountryAddsUnknownCountryHandles(): void
+    {
+        $handles = $this->getHandler('NL', '', true)->get(self::BASE_HANDLES);
+
+        $this->assertContains('loki_checkout_country_unknown', $handles);
+        $this->assertNotContains('loki_checkout_country_nl', $handles);
+    }
+
+    public function testUnknownCountryHandleIsReplacedOnceCountryIsSet(): void
+    {
+        $existingHandles = array_merge(self::BASE_HANDLES, ['loki_checkout_country_unknown']);
+        $handles = $this->getHandler('NL', 'NL', false)->get($existingHandles);
+
+        $this->assertNotContains('loki_checkout_country_unknown', $handles);
+        $this->assertContains('loki_checkout_country_nl', $handles);
     }
 
     public function testExistingCountryHandlesAreReplaced(): void

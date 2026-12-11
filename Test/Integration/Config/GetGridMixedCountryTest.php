@@ -46,6 +46,9 @@ class GetGridMixedCountryTest extends TestCase
             'empty billing country falls back to shipping' => ['DE', '', false, 'billing', 'german'],
             'unknown billing country falls back to default grid' => ['DE', 'US', false, 'billing', 'default'],
             'virtual quote follows billing country' => ['', 'NL', true, 'shipping', 'netherlands'],
+            'empty country uses unknown grid' => ['', '', false, 'shipping', 'unknown'],
+            'empty billing and shipping country uses unknown grid' => ['', '', false, 'billing', 'unknown'],
+            'virtual quote without billing country uses unknown grid' => ['DE', '', true, '', 'unknown'],
         ];
     }
 
@@ -73,6 +76,7 @@ class GetGridMixedCountryTest extends TestCase
             new Grid('default', '', '', 99, 6, 6),
             new Grid('german', 'DE', 'default', 99, 6, 6),
             new Grid('netherlands', 'NL', 'default', 99, 6, 6),
+            new Grid('unknown', 'UNKNOWN', 'default', 99, 6, 6),
         ]);
 
         $xmlConfig = $this->createMock(XmlConfig::class);
