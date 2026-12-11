@@ -48,4 +48,21 @@ final class LoginFormRepositoryTest extends LokiCheckoutTestCase
 
         $this->assertTrue($this->getObjectManager()->get(CustomerSession::class)->isLoggedIn());
     }
+
+    public function testMalformedValuesAreIgnored(): void
+    {
+        $this->getCart();
+        $repository = $this->getCheckoutComponent(self::BLOCK_NAME)->getRepository();
+
+        foreach ([
+            ['email' => ['login.form@example.com'], 'password' => self::PASSWORD],
+            ['email' => 'login.form@example.com', 'password' => [self::PASSWORD]],
+            ['email' => str_repeat('a', 300) . '@example.com', 'password' => self::PASSWORD],
+            ['email' => 'login.form@example.com', 'password' => str_repeat('a', 300)],
+        ] as $value) {
+            $repository->saveValue($value);
+        }
+
+        $this->assertFalse($this->getObjectManager()->get(CustomerSession::class)->isLoggedIn());
+    }
 }

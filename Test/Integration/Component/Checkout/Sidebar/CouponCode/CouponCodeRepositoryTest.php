@@ -88,6 +88,27 @@ final class CouponCodeRepositoryTest extends LokiCheckoutTestCase
         $this->assertEquals(15, $this->getQuote()->getGrandTotal());
     }
 
+    #[DataFixture(ProductFixture::class, ['price' => 10], as: 'product')]
+    #[DataFixture(GuestCartFixture::class, as: 'cart')]
+    #[DataFixture(AddProductToCartFixture::class, ['cart_id' => '$cart.id$', 'product_id' => '$product.id$'])]
+    public function testMalformedValuesAreIgnored(): void
+    {
+        $this->getCart();
+        $repository = $this->getRepository();
+
+        foreach ([
+            'FREESHIP',
+            ['task' => 'apply', 'code' => ['FREESHIP']],
+            ['task' => ['apply'], 'code' => 'FREESHIP'],
+            ['task' => 'unknown', 'code' => 'FREESHIP'],
+            ['task' => 'apply'],
+        ] as $value) {
+            $repository->saveValue($value);
+        }
+
+        $this->assertEmpty($this->getQuote()->getCouponCode());
+    }
+
     private function prepareQuoteWithFlatRate(): void
     {
         $quote = $this->getCart();

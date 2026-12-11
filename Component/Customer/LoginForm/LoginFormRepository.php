@@ -16,6 +16,9 @@ use Magento\Customer\Model\Session as CustomerSession;
  */
 class LoginFormRepository extends ComponentRepository
 {
+    private const MAX_EMAIL_LENGTH = 254;
+    private const MAX_PASSWORD_LENGTH = 256;
+
     public function __construct(
         private readonly CheckoutState $checkoutState,
         private readonly LoginCustomer $loginCustomer,
@@ -35,7 +38,13 @@ class LoginFormRepository extends ComponentRepository
             return;
         }
 
-        if (!isset($value['email']) || !isset($value['password'])) {
+        $email = $value['email'] ?? null;
+        $password = $value['password'] ?? null;
+        if (false === is_string($email) || false === is_string($password)) {
+            return;
+        }
+
+        if (strlen($email) > self::MAX_EMAIL_LENGTH || strlen($password) > self::MAX_PASSWORD_LENGTH) {
             return;
         }
 
@@ -45,7 +54,7 @@ class LoginFormRepository extends ComponentRepository
             return;
         }
 
-        $this->loginCustomer->execute($value['email'], $value['password']);
+        $this->loginCustomer->execute($email, $password);
 
         // @todo: Prevent reloading all targets in case of an error
     }

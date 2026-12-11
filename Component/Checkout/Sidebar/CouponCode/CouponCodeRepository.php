@@ -28,20 +28,26 @@ class CouponCodeRepository extends FieldRepository
 
     public function saveValue(mixed $value): void
     {
-        if (empty($value['task']) || !isset($value['code'])) {
+        if (false === is_array($value)) {
+            return;
+        }
+
+        $task = $value['task'] ?? null;
+        $code = $value['code'] ?? null;
+        if (false === in_array($task, ['apply', 'remove'], true) || false === is_string($code)) {
             return;
         }
 
         $messageManager = $this->getContext()->getMessageManager();
         $quote = $this->getContext()->getCheckoutState()->getQuote();
-        if ($value['task'] === 'apply') {
+        if ($task === 'apply') {
             if (false === $this->recaptchaGuard->assertPassed(FormId::COUPON_CODE)) {
                 $this->getLocalMessageRegistry()->addError($this->recaptchaConfig->getValidationFailureMessage());
 
                 return;
             }
 
-            $couponCode = $this->filter($value['code']);
+            $couponCode = $this->filter($code);
             if (empty($couponCode)) {
                 return;
             }
@@ -59,7 +65,7 @@ class CouponCodeRepository extends FieldRepository
             return;
         }
 
-        if ($value['task'] === 'remove') {
+        if ($task === 'remove') {
             $quote->setCouponCode('');
             $this->recollectTotals($quote);
             $messageManager->addSuccessMessage((string)__('Removed coupon code'));
