@@ -66,6 +66,14 @@ class PostcodeFormatValidatorTest extends TestCase
         return $component;
     }
 
+    public function testValidateWithoutComponent(): void
+    {
+        $postcodeFormatValidator = $this->getPostcodeFormatValidator('NL');
+
+        $this->assertTrue($postcodeFormatValidator->validate('1234AB'));
+        $this->assertTrue($postcodeFormatValidator->validate('invalid'));
+    }
+
     private function getPostcodeFormatValidator(string $countryId): PostcodeFormatValidator
     {
         $addressState = $this->createMock(AddressStateInterface::class);

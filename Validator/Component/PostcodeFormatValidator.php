@@ -17,6 +17,10 @@ class PostcodeFormatValidator implements ValidatorInterface
 
     public function validate(mixed $value, ?ComponentInterface $component = null): bool|array
     {
+        if (false === $component instanceof ComponentInterface) {
+            return true;
+        }
+
         $addressState = $this->addressStateProvider->getAddressState($component->getBlock());
         $countryId = $addressState->get('country_id');
         $postcode = (string)$value;
