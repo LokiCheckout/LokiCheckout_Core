@@ -8,28 +8,34 @@ use Magento\Framework\UrlFactory;
 /**
  * Single-use token that protects the finalize URL. Unlike the form key, this token is safe to
  * hand to a third party (like a PSP using it as return URL), because it only authorizes the
- * finalize action once and is rotated after use.
+ * finalize action once, is rotated after use and expires after its lifetime.
  */
 class FinalizeToken
 {
     public const PARAM_NAME = 'token';
     private const SESSION_KEY = 'loki_checkout_finalize_token';
+    private const SESSION_KEY_CREATED_AT = 'loki_checkout_finalize_token_created_at';
 
+    /**
+     * @param int $lifetime Lifetime of a token in seconds
+     */
     public function __construct(
         private readonly CheckoutSession $checkoutSession,
         private readonly UrlFactory $urlFactory,
+        private readonly int $lifetime = 3600,
     ) {
     }
 
     public function getToken(): string
     {
         $token = (string)$this->checkoutSession->getData(self::SESSION_KEY);
-        if ($token !== '') {
+        if ($token !== '' && false === $this->isExpired()) {
             return $token;
         }
 
         $token = bin2hex(random_bytes(32));
         $this->checkoutSession->setData(self::SESSION_KEY, $token);
+        $this->checkoutSession->setData(self::SESSION_KEY_CREATED_AT, time());
 
         return $token;
     }
@@ -55,8 +61,20 @@ class FinalizeToken
             return false;
         }
 
+        $expired = $this->isExpired();
         $this->checkoutSession->unsetData(self::SESSION_KEY);
+        $this->checkoutSession->unsetData(self::SESSION_KEY_CREATED_AT);
 
-        return true;
+        return false === $expired;
+    }
+
+    private function isExpired(): bool
+    {
+        $createdAt = (int)$this->checkoutSession->getData(self::SESSION_KEY_CREATED_AT);
+        if ($createdAt === 0) {
+            return true;
+        }
+
+        return (time() - $createdAt) > $this->lifetime;
     }
 }

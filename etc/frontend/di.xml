@@ -18,6 +18,15 @@
         </arguments>
     </type>
 
+    <type name="LokiCheckout\Core\Controller\Index\Finalize">
+        <arguments>
+            <argument name="validators" xsi:type="array">
+                <item name="shippingStep" xsi:type="object">LokiCheckout\Core\Validator\VirtualShippingStepValidator</item>
+                <item name="billingStep" xsi:type="object">LokiCheckout\Core\Validator\VirtualBillingStepValidator</item>
+            </argument>
+        </arguments>
+    </type>
+
     <type name="Magento\Checkout\Model\Session">
         <plugin
             name="LokiCheckout_Core::clearHelperData"

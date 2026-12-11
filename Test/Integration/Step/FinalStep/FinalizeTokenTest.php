@@ -3,6 +3,7 @@
 namespace LokiCheckout\Core\Test\Integration\Step\FinalStep;
 
 use LokiCheckout\Core\Step\FinalStep\FinalizeToken;
+use Magento\Checkout\Model\Session as CheckoutSession;
 use Magento\Framework\App\ObjectManager;
 use Magento\TestFramework\Fixture\AppArea;
 use PHPUnit\Framework\TestCase;
@@ -38,5 +39,35 @@ class FinalizeTokenTest extends TestCase
         $this->assertFalse($finalizeToken->validate(''));
         $this->assertFalse($finalizeToken->validate('wrong'));
         $this->assertTrue($finalizeToken->validate($token));
+    }
+
+    public function testExpiredTokenIsRejectedAndRotated(): void
+    {
+        $finalizeToken = ObjectManager::getInstance()->create(FinalizeToken::class, ['lifetime' => 60]);
+        $token = $finalizeToken->getToken();
+
+        $this->expireToken();
+        $this->assertNotSame($token, $finalizeToken->getToken());
+
+        $newToken = $finalizeToken->getToken();
+        $this->expireToken();
+        $this->assertFalse($finalizeToken->validate($newToken));
+    }
+
+    public function testTokenWithinLifetimeIsAccepted(): void
+    {
+        $finalizeToken = ObjectManager::getInstance()->create(FinalizeToken::class, ['lifetime' => 60]);
+        $token = $finalizeToken->getToken();
+
+        ObjectManager::getInstance()->get(CheckoutSession::class)
+            ->setData('loki_checkout_finalize_token_created_at', time() - 30);
+
+        $this->assertTrue($finalizeToken->validate($token));
+    }
+
+    private function expireToken(): void
+    {
+        ObjectManager::getInstance()->get(CheckoutSession::class)
+            ->setData('loki_checkout_finalize_token_created_at', time() - 61);
     }
 }
