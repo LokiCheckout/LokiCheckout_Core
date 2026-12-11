@@ -26,7 +26,7 @@ use Magento\Framework\View\Element\Template;
                     if (this.disabled) {
                         this.messages = [{
                             type: 'warning',
-                            text: '<?= $escaper->escapeHtml(__('Please enter a valid email first')) ?>',
+                            text: '<?= $escaper->escapeJs(__('Please enter a valid email first')) ?>',
                         }];
                     }
                 })

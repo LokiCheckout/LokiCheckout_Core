@@ -12,18 +12,25 @@ use LokiCheckout\Core\ViewModel\PostcodePatterns;
 /** @var ViewModelFactory $viewModelFactory */
 /** @var PostcodePatterns $postcodePatterns */
 $postcodePatterns = $viewModelFactory->create(PostcodePatterns::class);
+$postcodePatternData = [];
+foreach ($postcodePatterns->getConfiguration() as $countryCode => $patterns) {
+    foreach ($patterns as $pattern) {
+        $postcodePatternData[(string)$countryCode][] = [
+            'example' => (string)($pattern['example'] ?? ''),
+            'pattern' => (string)($pattern['pattern'] ?? ''),
+        ];
+    }
+}
+$jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
 ?>
 <script>
     const postcodePatterns = {};
-    <?php foreach($postcodePatterns->getConfiguration() as $countryCode => $patterns) : ?>
-    postcodePatterns['<?= $escaper->escapeHtml($countryCode) ?>'] = [];
-    <?php foreach($patterns as $patternName => $pattern): ?>
-    postcodePatterns['<?= $escaper->escapeHtml($countryCode) ?>'].push({
-        example: '<?= $escaper->escapeHtml($pattern['example']) ?>',
-        pattern: /<?= $escaper->escapeHtml($pattern['pattern']) ?>/
-    });
-    <?php endforeach; ?>
-    <?php endforeach; ?>
+    for (const [countryCode, patterns] of Object.entries(<?= /* @noEscape */ json_encode((object)$postcodePatternData, $jsonFlags) ?>)) {
+        postcodePatterns[countryCode] = patterns.map(pattern => ({
+            example: pattern.example,
+            pattern: new RegExp(pattern.pattern)
+        }));
+    }
 
     LokiComponentValidator.validators.postcode = async function (component) {
         function sleep(ms) {
@@ -54,7 +61,7 @@ $postcodePatterns = $viewModelFactory->create(PostcodePatterns::class);
         }
 
         if (!found) {
-            component.messages.push({type:'error', text: '<?= $escaper->escapeHtml(__('Not a valid postcode')) ?>'});
+            component.messages.push({type:'error', text: '<?= $escaper->escapeJs(__('Not a valid postcode')) ?>'});
             return false;
         }
 

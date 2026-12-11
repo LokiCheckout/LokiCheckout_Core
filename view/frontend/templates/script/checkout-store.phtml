@@ -22,8 +22,8 @@ $stepNavigator = $viewModelFactory->create(StepNavigator::class);
         Alpine.store('LokiCheckout', {
             locations: [],
             deliveryDates: [],
-            currentTheme: '<?= $escaper->escapeHtml($config->getTheme()) ?>',
-            currentStep: '<?= $escaper->escapeHtml($stepNavigator->getCurrentStep()->getCode()) ?>',
+            currentTheme: '<?= $escaper->escapeJs($config->getTheme()) ?>',
+            currentStep: '<?= $escaper->escapeJs($stepNavigator->getCurrentStep()->getCode()) ?>',
             init() {
             },
             getComponentIds() {

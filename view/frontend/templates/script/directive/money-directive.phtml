@@ -25,8 +25,8 @@ $locale = str_replace('_', '-', $currentStore->getLocale());
                 }
 
                 el.textContent = new Intl.NumberFormat(
-                    '<?= $escaper->escapeHtml($locale); ?>',
-                    { style: 'currency', currency: "<?= $escaper->escapeHtml($currency) ?>" }
+                    '<?= $escaper->escapeJs($locale) ?>',
+                    { style: 'currency', currency: '<?= $escaper->escapeJs($currency) ?>' }
                 ).format(amount);
             }
         });

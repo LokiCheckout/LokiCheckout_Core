@@ -42,10 +42,10 @@ use Magento\Framework\View\Element\Template;
         },
         buttonAriaLabel() {
             if (this.passwordFieldType === 'text') {
-                return '<?= $escaper->escapeHtml(__('Hide password')) ?>';
+                return '<?= $escaper->escapeJs(__('Hide password')) ?>';
             }
 
-            return '<?= $escaper->escapeHtml(__('Show password')) ?>';
+            return '<?= $escaper->escapeJs(__('Show password')) ?>';
         },
         passwordVisible() {
             return this.passwordFieldType === 'text';

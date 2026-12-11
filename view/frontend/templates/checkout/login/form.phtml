@@ -30,7 +30,7 @@ $tooltipElement = $block->getTooltipElement();
         @click.prevent="toggleModal"
         :disabled="isModalOpen"
         <?php if ($tooltipElement): ?>
-        x-tooltip="<?= $escaper->escapeHtml($tooltipElement) ?>"
+        x-tooltip="<?= $escaper->escapeHtmlAttr($tooltipElement) ?>"
         <?php endif; ?>
         id="<?= $escaper->escapeHtml($blockName) ?>-button"
         class="<?= $escaper->escapeHtml($css('', 'button')) ?>"
