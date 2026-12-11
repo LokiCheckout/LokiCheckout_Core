@@ -76,7 +76,7 @@ class IconSanitizer
                 : $root->ownerDocument->saveHTML($childNode);
         }
 
-        return trim($output);
+        return trim($output, " \f\n\r\t\v\x00");
     }
 
     private function loadXml(string $html): ?DOMElement
