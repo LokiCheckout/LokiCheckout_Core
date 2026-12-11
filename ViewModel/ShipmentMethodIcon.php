@@ -2,6 +2,7 @@
 
 namespace LokiCheckout\Core\ViewModel;
 
+use LokiCheckout\Core\Util\Html\IconSanitizer;
 use Magento\Framework\View\Element\Block\ArgumentInterface;
 use LokiCheckout\Core\Shipment\Icon\IconResolverContext;
 use LokiCheckout\Core\Shipment\Icon\IconResolverContextFactory;
@@ -15,6 +16,7 @@ class ShipmentMethodIcon implements ArgumentInterface
     public function __construct(
         private readonly IconResolverListing $iconResolverListing,
         private readonly IconResolverContextFactory $iconResolverContextFactory,
+        private readonly IconSanitizer $iconSanitizer,
         private readonly bool $enabled = true,
     ) {
     }
@@ -29,7 +31,7 @@ class ShipmentMethodIcon implements ArgumentInterface
         foreach ($this->iconResolverListing->getIconResolvers() as $iconResolver) {
             $icon = $iconResolver->resolve($context);
             if (is_string($icon)) {
-                return $icon;
+                return $this->iconSanitizer->sanitize($icon);
             }
         }
 

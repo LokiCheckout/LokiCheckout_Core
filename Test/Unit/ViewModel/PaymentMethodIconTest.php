@@ -6,6 +6,7 @@ use LokiCheckout\Core\Payment\Icon\IconResolverContext;
 use LokiCheckout\Core\Payment\Icon\IconResolverContextFactory;
 use LokiCheckout\Core\Payment\Icon\IconResolverInterface;
 use LokiCheckout\Core\Payment\Icon\IconResolverListing;
+use LokiCheckout\Core\Util\Html\IconSanitizer;
 use LokiCheckout\Core\ViewModel\PaymentMethodIcon;
 use PHPUnit\Framework\TestCase;
 
@@ -18,8 +19,13 @@ final class PaymentMethodIconTest extends TestCase
         $resolver = $this->createMock(IconResolverInterface::class);
         $resolver->expects($this->never())->method('resolve');
 
-        self::assertSame('', (new PaymentMethodIcon(new IconResolverListing([$resolver]), $factory, false))
-            ->getIcon('checkmo'));
+        $viewModel = new PaymentMethodIcon(
+            new IconResolverListing([$resolver]),
+            $factory,
+            new IconSanitizer(),
+            false
+        );
+        self::assertSame('', $viewModel->getIcon('checkmo'));
     }
 
     public function testReturnsTheFirstResolvedIconAndPassesThroughTheCodeAndAttributes(): void
@@ -36,9 +42,24 @@ final class PaymentMethodIconTest extends TestCase
         $matched->expects($this->once())->method('resolve')->with($context)->willReturn('<svg></svg>');
         $unused = $this->createMock(IconResolverInterface::class);
         $unused->expects($this->never())->method('resolve');
-        $viewModel = new PaymentMethodIcon(new IconResolverListing([$declined, $matched, $unused]), $factory);
+        $viewModel = new PaymentMethodIcon(
+            new IconResolverListing([$declined, $matched, $unused]),
+            $factory,
+            new IconSanitizer()
+        );
 
-        self::assertSame('<svg></svg>', $viewModel->getIcon('checkmo', $attributes));
+        self::assertSame('<svg/>', $viewModel->getIcon('checkmo', $attributes));
+    }
+
+    public function testSanitizesTheResolvedIcon(): void
+    {
+        $factory = $this->createMock(IconResolverContextFactory::class);
+        $factory->method('create')->willReturn($this->createMock(IconResolverContext::class));
+        $resolver = $this->createMock(IconResolverInterface::class);
+        $resolver->method('resolve')->willReturn('<img src="x" onerror="alert(1)"><script>alert(1)</script>');
+
+        $viewModel = new PaymentMethodIcon(new IconResolverListing([$resolver]), $factory, new IconSanitizer());
+        self::assertSame('<img src="x">', $viewModel->getIcon('checkmo'));
     }
 
     public function testReturnsAnEmptyStringWhenNoIconIsResolved(): void
@@ -49,7 +70,7 @@ final class PaymentMethodIconTest extends TestCase
         $resolver = $this->createMock(IconResolverInterface::class);
         $resolver->expects($this->once())->method('resolve')->with($context)->willReturn(false);
 
-        $viewModel = new PaymentMethodIcon(new IconResolverListing([$resolver]), $factory);
+        $viewModel = new PaymentMethodIcon(new IconResolverListing([$resolver]), $factory, new IconSanitizer());
         self::assertSame('', $viewModel->getIcon('missing'));
     }
 }

@@ -5,6 +5,7 @@ namespace LokiCheckout\Core\ViewModel;
 use LokiCheckout\Core\Payment\Icon\IconResolverContext;
 use LokiCheckout\Core\Payment\Icon\IconResolverContextFactory;
 use LokiCheckout\Core\Payment\Icon\IconResolverListing;
+use LokiCheckout\Core\Util\Html\IconSanitizer;
 use Magento\Framework\View\Element\Block\ArgumentInterface;
 
 /**
@@ -15,6 +16,7 @@ class PaymentMethodIcon implements ArgumentInterface
     public function __construct(
         private readonly IconResolverListing $iconResolverListing,
         private readonly IconResolverContextFactory $iconResolverContextFactory,
+        private readonly IconSanitizer $iconSanitizer,
         private readonly bool $enabled = true,
     ) {
     }
@@ -29,7 +31,7 @@ class PaymentMethodIcon implements ArgumentInterface
         foreach ($this->iconResolverListing->getIconResolvers() as $iconResolver) {
             $icon = $iconResolver->resolve($context);
             if (is_string($icon)) {
-                return $icon;
+                return $this->iconSanitizer->sanitize($icon);
             }
         }
 
