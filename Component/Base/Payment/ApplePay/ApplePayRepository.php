@@ -4,9 +4,19 @@ declare(strict_types=1);
 namespace LokiCheckout\Core\Component\Base\Payment\ApplePay;
 
 use Loki\Components\Component\ComponentRepository;
+use LokiCheckout\Core\Util\StoreHostnames;
+use Magento\Framework\App\ObjectManager;
 
 abstract class ApplePayRepository extends ComponentRepository
 {
+    private ?StoreHostnames $storeHostnames = null;
+
+    public function __construct(
+        ?StoreHostnames $storeHostnames = null,
+    ) {
+        $this->storeHostnames = $storeHostnames;
+    }
+
     public function getValue(): mixed
     {
         return null;
@@ -27,6 +37,10 @@ abstract class ApplePayRepository extends ComponentRepository
 
             // The validation URL is supplied by the browser, so prevent it from being used for SSRF
             if (false === $this->isValidValidationUrl($validationUrl)) {
+                return;
+            }
+
+            if (false === $this->isValidOriginDomain($originDomain)) {
                 return;
             }
 
@@ -59,5 +73,19 @@ abstract class ApplePayRepository extends ComponentRepository
         $host = strtolower((string)($parts['host'] ?? ''));
 
         return (bool)preg_match('/^(cn-)?apple-pay-gateway(-[a-z0-9-]+)?\.apple\.com$/', $host);
+    }
+
+    protected function isValidOriginDomain(string $originDomain): bool
+    {
+        return $this->getStoreHostnames()->isStoreHostname($originDomain);
+    }
+
+    private function getStoreHostnames(): StoreHostnames
+    {
+        if (false === $this->storeHostnames instanceof StoreHostnames) {
+            $this->storeHostnames = ObjectManager::getInstance()->get(StoreHostnames::class);
+        }
+
+        return $this->storeHostnames;
     }
 }
