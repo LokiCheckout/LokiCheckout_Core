@@ -27,7 +27,7 @@ use Loki\Components\Util\Block\BlockRenderer;
     <?= /* @noEscape */ $childRenderer->any($block, 'progressbar') ?>
 
     <div class="<?= $escaper->escapeHtml($css('grid grid-cols-1 lg:grid-cols-3 md:gap-8', 'grid')) ?>">
-        <div class="<?= $escaper->escapeHtml($css('col-span-2', 'column-steps')) ?> relative">
+        <div class="<?= $escaper->escapeHtml($css('lg:col-span-2 relative', 'column-steps')) ?>">
             <?= /* @noEscape */ $blockRenderer->html($block, 'loki-field-components.utils.loader-overlay') ?>
             <?= /* @noEscape */ $childRenderer->any($block, 'steps'); ?>
         </div>

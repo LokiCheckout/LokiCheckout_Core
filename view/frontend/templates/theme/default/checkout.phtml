@@ -24,7 +24,7 @@ use Loki\Components\Util\Block\BlockRenderer;
     <?= /* @noEscape */ $childRenderer->any($block, 'progressbar') ?>
     <?= /* @noEscape */ $childRenderer->any($block, 'steps-before') ?>
     <div class="<?= $escaper->escapeHtml($css('grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-8', 'grid')) ?>">
-        <div class="<?= $escaper->escapeHtml($css('md:col-span-2 relative', 'grid-steps')) ?>">
+        <div class="<?= $escaper->escapeHtml($css('lg:col-span-2 relative', 'grid-steps')) ?>">
             <?= /* @noEscape */ $childRenderer->any($block, 'steps'); ?>
         </div>
 
