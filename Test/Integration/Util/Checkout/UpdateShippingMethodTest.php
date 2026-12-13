@@ -46,9 +46,11 @@ class UpdateShippingMethodTest extends LokiCheckoutTestCase
         $this->saveShippingAddressValues();
 
         $this->getSubject()->execute('flatrate_flatrate');
+        $shippingAddress = $this->getQuote()->getShippingAddress();
+        $this->assertNotFalse($shippingAddress->getShippingRateByCode('flatrate_flatrate'));
         $this->getSubject()->execute('');
 
-        $shippingAddress = $this->getQuote()->getShippingAddress();
         $this->assertSame('', (string)$shippingAddress->getShippingMethod());
+        $this->assertFalse($shippingAddress->getShippingRateByCode('flatrate_flatrate'));
     }
 }

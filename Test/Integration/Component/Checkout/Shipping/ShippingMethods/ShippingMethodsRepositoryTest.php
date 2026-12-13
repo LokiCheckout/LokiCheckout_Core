@@ -5,6 +5,7 @@ namespace LokiCheckout\Core\Test\Integration\Component\Checkout\Shipping\Shippin
 use LokiCheckout\Core\Component\Checkout\Shipping\ShippingMethods\ShippingMethodsRepository;
 use LokiCheckout\Core\Test\Integration\LokiCheckoutTestCase;
 use LokiCheckout\Core\Test\Integration\Trait\SaveShippingAddressValues;
+use LokiCheckout\Core\Util\Checkout\UpdateShippingMethod;
 use LokiCheckout\Core\ViewModel\CheckoutState;
 use Magento\Catalog\Test\Fixture\Product;
 use Magento\Framework\App\Config\MutableScopeConfigInterface;
@@ -105,6 +106,41 @@ final class ShippingMethodsRepositoryTest extends LokiCheckoutTestCase
             (float)$shippingAddress->getSubtotal() + (float)$shippingAddress->getShippingAmount(),
             (float)$shippingAddress->getGrandTotal()
         );
+    }
+
+    #[
+        ConfigFixture('loki_checkout/shipping/select_default_shipping_method', 1, 'store', 'default'),
+        ConfigFixture('carriers/flatrate/type', 'O', 'store', 'default'),
+        ConfigFixture('carriers/flatrate/price', 5, 'store', 'default'),
+        ConfigFixture('carriers/freeshipping/active', 1, 'store', 'default'),
+        ConfigFixture('carriers/freeshipping/free_shipping_subtotal', 0, 'store', 'default'),
+        ConfigFixture('carriers/freeshipping/sallowspecific', 1, 'store', 'default'),
+        ConfigFixture('carriers/freeshipping/specificcountry', 'NL', 'store', 'default'),
+    ]
+    public function testDestinationChangePersistsReplacementRateAndTotals(): void
+    {
+        $this->saveShippingAddressValues();
+        $quote = $this->getQuote();
+        $address = $quote->getShippingAddress();
+        $this->getObjectManager()->get(UpdateShippingMethod::class)->execute('freeshipping_freeshipping');
+        self::assertNotFalse($address->getShippingRateByCode('freeshipping_freeshipping'));
+        self::assertSame(0.0, (float)$address->getShippingAmount());
+        $initialTotal = (float)$quote->getGrandTotal();
+
+        $address->setCountryId('BE')->setPostcode('1000')->setCity('Brussels')->setCollectShippingRates(true);
+        $quote->setTotalsCollectedFlag(false);
+        $this->getObjectManager()->get(CheckoutState::class)->saveQuote($quote);
+        $repository = $this->getRepository();
+        self::assertArrayNotHasKey('freeshipping_freeshipping', $repository->getShippingMethods());
+        self::assertSame('flatrate_flatrate', $repository->getValue());
+
+        $saved = $this->getObjectManager()->create(CartRepositoryInterface::class)->getActive($quote->getId());
+        $destination = $saved->getShippingAddress();
+        self::assertSame('BE', $destination->getCountryId());
+        self::assertSame('1000', $destination->getPostcode());
+        self::assertSame('flatrate_flatrate', $destination->getShippingMethod());
+        self::assertSame(5.0, (float)$destination->getShippingAmount());
+        self::assertSame($initialTotal + 5.0, (float)$saved->getGrandTotal());
     }
 
     private function getRepository(): ShippingMethodsRepository

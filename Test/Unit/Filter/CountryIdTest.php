@@ -23,6 +23,9 @@ class CountryIdTest extends TestCase
     public static function getValues(): array
     {
         return [
+            ['', ''],
+            ['12-!', ''],
+            [' b-7', 'B'],
             ['NL', 'NL'],
             ['nl', 'NL'],
             ['USD', 'US'],
