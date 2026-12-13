@@ -1,0 +1,25 @@
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const status = document.getElementById('loki-grand-total-status');
+        if (!status) {
+            return;
+        }
+
+        const sidebar = status.closest('aside');
+        const getTotal = () => sidebar.querySelector('dt + dd[data-code="grand_total"]');
+        let previous = getTotal()?.textContent.trim();
+
+        document.addEventListener('loki-components.ajax.done', () => {
+            const total = getTotal();
+            const amount = total?.textContent.trim();
+            if (!amount || amount === previous) {
+                return;
+            }
+
+            if (previous) {
+                status.textContent = `${total.previousElementSibling.textContent.trim()}: ${amount}`;
+            }
+            previous = amount;
+        });
+    });
+</script>

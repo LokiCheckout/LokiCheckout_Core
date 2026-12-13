@@ -13,5 +13,8 @@ use Magento\Framework\View\Element\Template;
 /** @var ChildRenderer $childRenderer */
 ?>
 <aside class="<?= $escaper->escapeHtml($css('flex flex-col gap-4 my-2 order-2')) ?>">
+    <div id="loki-grand-total-status"
+         class="<?= $escaper->escapeHtml($css('sr-only', 'grand-total-status')) ?>"
+         role="status" aria-live="polite" aria-atomic="true"></div>
     <?= /* @noEscape */ $childRenderer->all($block); ?>
 </aside>

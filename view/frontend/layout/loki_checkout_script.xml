@@ -30,6 +30,10 @@
                 template="LokiCheckout_Core::script/aria-invalid.phtml"/>
 
             <block
+                name="loki-checkout.script.grand-total-status"
+                template="LokiCheckout_Core::script/grand-total-status.phtml"/>
+
+            <block
                 name="loki-checkout.script.recaptcha-loader"
                 template="LokiCheckout_Core::script/recaptcha-loader.phtml"/>
 
