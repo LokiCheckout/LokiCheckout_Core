@@ -45,7 +45,7 @@ $productImageHtml = $productRendererViewModel->getImage($item, $width, $height);
         <div class="<?= $escaper->escapeHtml($css('grow', 'inner mb-2')) ?>">
             <?= /* @noEscape */ $childRenderer->html($block, 'title', ['item' => $item]) ?>
 
-            <dl class="<?= $escaper->escapeHtml($css('text-sm grid grid-cols-2 sm:grid-cols-[auto_minmax(0px,1fr)] gap-x-2', 'list')) ?>">
+            <dl class="<?= $escaper->escapeHtml($css('text-sm grid grid-cols-1 sm:grid-cols-[auto_minmax(0px,1fr)] gap-x-2', 'list')) ?>">
                 <?= /* @noEscape */ $childRenderer->html($block, 'values', ['item' => $item]) ?>
                 <?= /* @noEscape */ $childRenderer->html($block, 'product-options', ['item' => $item]) ?>
             </dl>
