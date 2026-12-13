@@ -4,7 +4,7 @@ import {expect, type Locator, type Page} from '@playwright/test';
  * Skips the current test when a theme is not installed (like Hyvä in the GitLab CI image)
  */
 export async function skipIfThemeIsMissing(page: Page, test, theme: string) {
-  if (!theme.startsWith('Hyva/')) {
+  if (theme === 'Magento/luma') {
     return;
   }
 

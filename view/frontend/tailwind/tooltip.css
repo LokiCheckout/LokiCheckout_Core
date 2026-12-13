@@ -8,6 +8,9 @@
         color: white;
         padding: 0.5rem;
         border-radius: 0.25rem;
-        transition: visibility 0.5s;
+
+        @media (prefers-reduced-motion: no-preference) {
+            transition: visibility 0.5s;
+        }
     }
 }

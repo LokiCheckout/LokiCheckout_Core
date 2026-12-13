@@ -38,7 +38,7 @@ final class CssUtilsTest extends LokiCheckoutTestCase
         );
 
         $this->assertStringContainsString('inline-block mr-3', $html);
-        $this->assertStringContainsString('animate-spin', $html);
+        $this->assertStringContainsString('motion-safe:animate-spin', $html);
         $this->assertStringContainsString('custom-icon-class', $html);
         $this->assertStringContainsString('scope-icon', $html);
         $this->assertStringContainsString('__icon', $html);
@@ -51,7 +51,7 @@ final class CssUtilsTest extends LokiCheckoutTestCase
         );
 
         $this->assertMatchesRegularExpression(
-            '/__icon\s+scope-icon\s+inline-block mr-3 animate-spin\s+custom-icon-class/',
+            '/__icon\s+scope-icon\s+inline-block mr-3 motion-safe:animate-spin\s+custom-icon-class/',
             $html,
             'Spinner icon div does not follow expected CSS class ordering'
         );

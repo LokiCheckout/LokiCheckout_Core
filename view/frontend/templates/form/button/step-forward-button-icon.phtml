@@ -27,6 +27,6 @@ $iconId = ($stepNavigator->isLastStep()) ? $finalIconId : $regularIconId;
     <?= /* @noEscape */ $imageRenderer->icon($block, $iconId) ?>
 </span>
 
-<span x-cloak x-show="loading" class="<?= $escaper->escapeHtml($css('inline-block mr-3 animate-spin', 'icon')) ?>">
+<span x-cloak x-show="loading" class="<?= $escaper->escapeHtml($css('inline-block mr-3 motion-safe:animate-spin', 'icon')) ?>">
     <?= /* @noEscape */ $imageRenderer->icon($block, 'spinner') ?>
 </span>
