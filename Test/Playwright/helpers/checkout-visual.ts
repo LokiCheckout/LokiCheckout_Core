@@ -13,7 +13,8 @@ const viewports = {
 async function compareCheckout(page: Page, name: string) {
   await waitForLokiAjaxIdle(page);
   await page.evaluate(async () => { await document.fonts.ready; });
-  await expect(page.locator('.loki-checkout')).toHaveScreenshot(`${name}.png`, {
+  const snapshot = process.env.CI === 'true' ? `ci-${name}.png` : `${name}.png`;
+  await expect(page.locator('.loki-checkout')).toHaveScreenshot(snapshot, {
     animations: 'disabled',
   });
 }
@@ -27,7 +28,18 @@ export function checkoutVisualTests(theme: string) {
         test(skin, async ({page, context}) => {
           await setupCheckout(page, context, withTheme(config, theme, {
             profile: 'netherlands',
-            config: {'loki_checkout/general/theme': skin},
+            config: {
+              'loki_checkout/general/theme': skin,
+              'loki_checkout/fields/hide_region_when_optional': 0,
+              'customer/address/middlename_show': 1,
+              'customer/address/fax_show': 'opt',
+              'customer/address/taxvat_show': 'opt',
+              'currency/options/default': 'EUR',
+              'currency/options/allow': 'EUR',
+              'payment/checkmo/active': 1,
+              'payment/banktransfer/active': 1,
+              'payment/cashondelivery/active': 1,
+            },
           }));
 
           await page.locator('select[name="profile_switcher"]').evaluateAll(elements => {
