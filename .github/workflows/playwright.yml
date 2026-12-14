@@ -354,7 +354,18 @@ jobs:
           echo "Running Playwright tests for project ${MAGENTO_MODULE}"
           npx playwright test "$SPEC_FILTER" \
             --project="${MAGENTO_MODULE}" \
+            --output=/tmp/checkout-test-results \
+            --update-snapshots=none \
             --reporter=list \
             --trace=off \
             --retries="${PLAYWRIGHT_RETRIES}" \
             --max-failures="${PLAYWRIGHT_MAX_FAILURES}"
+
+      - name: Upload checkout screenshot differences
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: checkout-visual-${{ matrix.theme }}
+          path: /tmp/checkout-test-results/**/*-*.png
+          if-no-files-found: ignore
+          retention-days: 7
