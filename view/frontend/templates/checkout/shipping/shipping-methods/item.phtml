@@ -101,6 +101,10 @@ if ($shipmentIcon) {
             ]
         ); ?>
 
+        <?php foreach ($block->getGroupChildNames('shipping-method-details') as $detailBlockName): ?>
+            <?= /* @noEscape */ $blockRenderer->html($block, $detailBlockName, ['method' => $shippingMethod]) ?>
+        <?php endforeach; ?>
+
         <?= /* @noEscape */ $childRenderer->any($block, 'label-middle') ?>
         <?= /* @noEscape */ $blockRenderer->html($block, 'loki-checkout.shipping.methods.'.$code.'.label-middle') ?>
 
