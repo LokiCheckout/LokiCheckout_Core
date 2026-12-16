@@ -6,6 +6,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.9.3] - 16 December 2026
+### Fixed
+- Pin checkout required field markers
+- Ship the registered coupon rule fixture
+
+### Added
+- Allow custom unavailable shipping messages
+- Allow per-rate shipping method details
+
 ## [2.9.2] - 16 December 2026
 ### Fixed
 - Add Luma and Hyvä visual regression baselines
