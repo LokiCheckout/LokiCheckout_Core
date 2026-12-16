@@ -6,6 +6,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.9.2] - 16 December 2026
+### Fixed
+- Add Luma and Hyvä visual regression baselines
+- Align step spans with the grid breakpoint
+- Stack item details on mobile
+- Check active rates after clearing
+- Benchmark one-step guest orders
+- Verify latest address after delayed updates
+- Add unknown-country handle and grid fallback for empty country
+- Pass explicit characters to trim() in IconSanitizer
+- Sanitize payment and shipment icon output
+- Accept lowercase IBAN input
+- Guard postcode validator without component
+- Use context-appropriate escaping in scripts
+- Restrict merchant validation origin domain
+- Type-check login and coupon code payloads
+- Validate quote and expire finalize token
+- Sanitize HTML agreement content
+- Only add CSP nonces to scripts of script templates
+- Restore website scope for website-level config reads
+- Always pass store scope to scopeConfig reads
+- Read customer/address/*_show config in store scope
+- Read customer/address/street_lines in store scope
+- Validate postcodes per address in onestep skin
+- Match postcode to country of same address
+
+### Added
+- Announce grand total changes to screen readers
+- Respect reduced motion preferences
+
 ## [2.9.1] - 04 December 2026
 ### Fixed
 - Allow long tokens on checkout forms
