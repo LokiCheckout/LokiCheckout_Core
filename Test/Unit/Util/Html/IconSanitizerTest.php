@@ -37,7 +37,7 @@ final class IconSanitizerTest extends TestCase
             $document = new DOMDocument();
             $document->loadXML((string)file_get_contents($file), LIBXML_NONET);
             $svg = (string)$document->saveXML($document->documentElement);
-            $expected = trim((string)preg_replace('/<!--.*?-->/s', '', $svg));
+            $expected = trim((string)preg_replace('/<!--.*?-->/s', '', $svg), " \f\n\r\t\v\x00");
             $this->assertSame($expected, $sanitizer->sanitize($svg), $file);
         }
     }
