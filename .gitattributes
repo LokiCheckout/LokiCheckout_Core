@@ -1,4 +1,9 @@
-/Test export-ignore
+/Test/* export-ignore
+/Test/Playwright -export-ignore
+/Test/Playwright/* export-ignore
+/Test/Playwright/Fixture -export-ignore
+/Test/Playwright/Fixture/* export-ignore
+/Test/Playwright/Fixture/CouponRule.php -export-ignore
 /stories export-ignore
 /hersir-additional.sh export-ignore
 /.github export-ignore
