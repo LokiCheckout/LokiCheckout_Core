@@ -31,6 +31,7 @@ export function checkoutVisualTests(theme: string) {
             config: {
               'loki_checkout/general/theme': skin,
               'loki_checkout/fields/hide_region_when_optional': 0,
+              'loki_field_components/fields/use_required_block': process.env.CI === 'true' && theme === 'Magento/luma' ? 1 : 0,
               'customer/address/middlename_show': 1,
               'customer/address/fax_show': 'opt',
               'customer/address/taxvat_show': 'opt',
