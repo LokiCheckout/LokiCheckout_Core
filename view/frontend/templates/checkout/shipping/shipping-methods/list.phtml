@@ -20,6 +20,7 @@ use Loki\Components\Util\Block\BlockRenderer;
 
 $viewModel = $block->getViewModel();
 $shippingMethods = $viewModel->getShippingMethods();
+$unavailableMessage = $childRenderer->html($block, 'unavailable', ['methods' => $shippingMethods]);
 ?>
 <form
     data-type="field"
@@ -30,7 +31,9 @@ $shippingMethods = $viewModel->getShippingMethods();
 
     <?= /* @noEscape */ $childRenderer->any($block, 'before-methods') ?>
 
-    <?php if (!empty($shippingMethods)): ?>
+    <?php if ($unavailableMessage !== ''): ?>
+        <?= /* @noEscape */ $unavailableMessage ?>
+    <?php elseif (!empty($shippingMethods)): ?>
         <ul>
             <?php foreach ($shippingMethods as $shippingMethod): ?>
                 <?php $code = $shippingMethod->getCarrierCode() . '_' . $shippingMethod->getMethodCode(); ?>
