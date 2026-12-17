@@ -7,6 +7,7 @@ use Loki\Components\Util\Ajax;
 use LokiCheckout\Core\ViewModel\CheckoutState;
 use Magento\Catalog\Test\Fixture\Product as ProductFixture;
 use Magento\Checkout\Api\TotalsInformationManagementInterface;
+use Magento\Checkout\Model\Session as CheckoutSession;
 use Magento\Framework\App\ObjectManager;
 use Magento\Framework\UrlInterface;
 use Magento\Quote\Api\Data\TotalsInterface;
@@ -22,6 +23,25 @@ use PHPUnit\Framework\TestCase;
 #[DataFixture(ProductFixture::class, as: 'product')]
 class CheckoutStateTest extends TestCase
 {
+    public function testInactiveSessionQuoteRedirectsOnAjaxRequest(): void
+    {
+        $quote = $this->createQuote(1006);
+        $quote->setIsActive(false);
+        $session = $this->createMock(CheckoutSession::class);
+        $session->method('getQuote')->willReturn($quote);
+        $ajax = $this->createMock(Ajax::class);
+        $ajax->method('isAjax')->willReturn(true);
+        $state = ObjectManager::getInstance()->create(CheckoutState::class, [
+            'checkoutSession' => $session,
+            'ajax' => $ajax,
+        ]);
+        $state->setQuoteId((int)$quote->getId());
+
+        $this->expectException(RedirectException::class);
+        $this->expectExceptionMessage((string)__('Your cart is no longer available.'));
+        $state->getQuote();
+    }
+
     public function testRemovingLastItemRedirectsInsteadOfCalculatingTotals(): void
     {
         $quote = $this->createQuote(1004);

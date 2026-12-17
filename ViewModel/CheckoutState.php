@@ -112,6 +112,12 @@ class CheckoutState implements ArgumentInterface
 
         $quoteFromSession = $this->checkoutSession->getQuote();
         if ($quoteFromSession instanceof Quote) {
+            if ($this->ajax->isAjax()
+                && (!$quoteFromSession->getId() || !$quoteFromSession->getIsActive() || !$quoteFromSession->hasItems())
+            ) {
+                $this->handleQuoteNotFoundException((string)__('Your cart is no longer available.'));
+            }
+
             $this->quotes[$quoteId] = $quoteFromSession;
             return $this->parseQuote($this->quotes[$quoteId]);
         }
