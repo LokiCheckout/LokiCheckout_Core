@@ -1,4 +1,8 @@
 /Test/* export-ignore
+/Test/Fixture -export-ignore
+/Test/Fixture/* -export-ignore
+/Test/Integration -export-ignore
+/Test/Integration/* -export-ignore
 /Test/Playwright -export-ignore
 /Test/Playwright/* export-ignore
 /Test/Playwright/Fixture -export-ignore
