@@ -87,6 +87,9 @@ use Magento\Framework\View\Element\Template;
 
                 Alpine.store('LokiCheckout').getComponentArrayByStep([this.currentStep, 'any']).forEach(component => {
                     component.submitted = true;
+                    if (component.markAllTouched) {
+                        component.markAllTouched();
+                    }
                 });
 
                 Alpine.store('LokiCheckout').getComponentArrayByStep([this.currentStep, 'any']).forEach(async component => {
