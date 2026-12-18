@@ -18,7 +18,7 @@ for (const theme of THEMES) test.describe(`logged-in customer (${theme})`, funct
     await page.locator('#loki-checkout-login-form-button').click();
 
     const modal = page.locator('#loki-checkout-login-form-modal');
-    await expect(modal).toBeVisible();
+    await expect(modal).toHaveAccessibleName('Sign In');
 
     await page.locator('#loki-checkout-login-form-inner-email').fill('playwright@loki-checkout.com');
     await page.locator('#loki-checkout-login-form-inner-password').fill('P@ssw0rd1234');
