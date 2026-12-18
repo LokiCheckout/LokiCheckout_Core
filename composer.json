@@ -1,6 +1,6 @@
 {
     "name": "loki-checkout/magento2-core",
-    "version": "2.9.3",
+    "version": "2.9.4",
     "description": "Loki Checkout core module",
     "keywords": [
         "loki-checkout",
