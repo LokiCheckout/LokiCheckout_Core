@@ -48,6 +48,20 @@ for (const theme of THEMES) test.describe(`Terms and conditions (${theme})`, fun
     await expect(agreementCheckbox).not.toBeChecked();
   });
 
+  test('opens the terms by keyboard without checking the agreement', async function ({page, context}) {
+    await setupCheckout(page, context, withTheme(config, theme, agreementConfig));
+
+    const checkbox = getAgreementCheckbox(page);
+    await expect(checkbox).toHaveAccessibleName(agreementTitle);
+    const trigger = page.getByRole('button', {name: 'View terms'});
+    await trigger.press('Enter');
+    const dialog = page.getByRole('dialog').filter({hasText: 'Actual terms and conditions'});
+    await expect(dialog).toBeVisible();
+    await expect(checkbox).not.toBeChecked();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+  });
+
   test('should not allow me to finalize the checkout without agreeing to the terms', async function ({page, context}) {
     await setupCheckout(page, context, withTheme(config, theme, agreementConfig));
     await prepareCheckout(page);

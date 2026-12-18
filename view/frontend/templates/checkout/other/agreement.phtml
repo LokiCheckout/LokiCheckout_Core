@@ -20,20 +20,27 @@ use LokiCheckout\Core\Component\Checkout\Other\Agreements\AgreementsViewModel;
 
 $viewModel = $block->getViewModel();
 $agreement = $block->getAgreement();
+$labelBlock = $block->getChildBlock('label');
+$linkClasses = ($labelBlock ? $labelBlock->getData('link_classes') : null) ?? 'underline cursor-pointer';
 ?>
 <div
     x-data="LokiCheckoutAgreementComponent"
     x-title="LokiCheckoutAgreement<?= (int)$agreement->getAgreementId() ?>"
 >
-    <label class="<?= $escaper->escapeHtml($css('flex pb-2', 'item')) ?>">
-        <?= /* @noEscape */ $childRenderer->html($block, 'input', [
-            'agreement' => $agreement,
-        ]) ?>
-
-        <?= /* @noEscape */ $childRenderer->html($block, 'label', [
-            'agreement' => $agreement,
-        ]) ?>
-    </label>
+    <div class="<?= $escaper->escapeHtml($css('flex pb-2', 'item')) ?>">
+        <label class="flex">
+            <?= /* @noEscape */ $childRenderer->html($block, 'input', ['agreement' => $agreement]) ?>
+            <?= /* @noEscape */ $childRenderer->html($block, 'label', ['agreement' => $agreement]) ?>
+        </label>
+        <button
+            type="button"
+            @click="toggleModal"
+            :disabled="isModalOpen"
+            class="<?= $escaper->escapeHtmlAttr($linkClasses) ?>"
+        >
+            <?= $escaper->escapeHtml(__('View terms')) ?>
+        </button>
+    </div>
 
     <?= /* @noEscape */ $childRenderer->html($block, 'modal', [
         'agreement' => $agreement,

@@ -79,7 +79,9 @@ if ($applicationMode->isDeveloperMode()) {
                 id="<?= $escaper->escapeHtml($viewModel->getFieldIdFromCode($code)) ?>"
                 class="<?= $escaper->escapeHtml($inputCss) ?>"
             >
-            <?= /* @noEscape */ $paymentIcon ?>
+            <?php if ($paymentIcon): ?>
+                <span aria-hidden="true"><?= /* @noEscape */ $paymentIcon ?></span>
+            <?php endif; ?>
         </span>
 
         <span
