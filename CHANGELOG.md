@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.9.5] - 18 December 2026
+### Fixed
+- Ship integration test base classes and fixtures
+
 ## [2.9.4] - 18 December 2026
 ### Fixed
 - Resolve steps from the layout of the block
