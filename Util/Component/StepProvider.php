@@ -23,12 +23,15 @@ class StepProvider
             return $singleStep;
         }
 
+        // AJAX responses are rendered with an isolated layout, which is not the shared layout injected here
+        $layout = $block->getLayout() ?? $this->layout;
+
         try {
-            return $this->findStepNameViaStepBlocks($block->getNameInLayout());
+            return $this->findStepNameViaStepBlocks($layout, $block->getNameInLayout());
         } catch (StepNotFoundException $e) {}
 
         try {
-            return $this->findStepNameByChildBlock($block->getNameInLayout());
+            return $this->findStepNameByChildBlock($layout, $block->getNameInLayout());
         } catch (StepNotFoundException $e) {}
 
         return 'none';
@@ -52,12 +55,12 @@ class StepProvider
     /**
      * @throws StepNotFoundException
      */
-    private function findStepNameViaStepBlocks(string $blockName): ?string
+    private function findStepNameViaStepBlocks(LayoutInterface $layout, string $blockName): ?string
     {
         $stepBlockNames = $this->getStepBlockNames();
 
         foreach ($stepBlockNames as $stepCode => $stepBlockName) {
-            $stepElements = $this->findElementNamesByBlockName($stepBlockName);
+            $stepElements = $this->findElementNamesByBlockName($layout, $stepBlockName);
             if (in_array($blockName, $stepElements)) {
                 return $stepCode;
             }
@@ -66,15 +69,15 @@ class StepProvider
         throw new StepNotFoundException('Step block not found for block ' . $blockName);
     }
 
-    private function findStepNameByChildBlock(string $blockName): string
+    private function findStepNameByChildBlock(LayoutInterface $layout, string $blockName): string
     {
         $stepBlockNames = $this->getStepBlockNames();
 
         $current = $blockName;
         while (true) {
-            $parentName = $this->layout->getParentName($current);
+            $parentName = $layout->getParentName($current);
             if (empty($parentName)) {
-                $currentBlock = $this->layout->getBlock($current);
+                $currentBlock = $layout->getBlock($current);
                 if ($currentBlock instanceof AbstractBlock) {
                     $parentName = $currentBlock->getAncestorBlock()?->getNameInLayout();
                 }
@@ -102,22 +105,26 @@ class StepProvider
         return $this->stepNavigator->getFirstStep()->getCode();
     }
 
-    private function findElementNamesByBlockName(string $blockName): array
+    private function findElementNamesByBlockName(LayoutInterface $layout, string $blockName): array
     {
-        static $allElementNames = [];
-        if (isset($allElementNames[$blockName]) && is_array($allElementNames[$blockName])) {
+        static $cache = null;
+        $cache ??= new \WeakMap();
+        $allElementNames = $cache[$layout] ?? [];
+        if (isset($allElementNames[$blockName])) {
             return $allElementNames[$blockName];
         }
 
         $elementNames = [];
         $elementNames[] = $blockName;
 
-        $childNames = $this->layout->getChildNames($blockName);
+        $childNames = $layout->getChildNames($blockName);
         foreach ($childNames as $childName) {
-            $elementNames = array_merge($elementNames, $this->findElementNamesByBlockName($childName));
+            $elementNames = array_merge($elementNames, $this->findElementNamesByBlockName($layout, $childName));
         }
 
+        $allElementNames = $cache[$layout] ?? [];
         $allElementNames[$blockName] = $elementNames;
+        $cache[$layout] = $allElementNames;
 
         return $elementNames;
     }
