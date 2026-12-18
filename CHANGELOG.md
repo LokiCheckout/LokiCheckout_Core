@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.9.4] - 18 December 2026
+### Fixed
+- Resolve steps from the layout of the block
+- Redirect when the session quote is unavailable
+
+### Added
+- Mark components touched when a step is submitted
+
 ## [2.9.3] - 16 December 2026
 ### Fixed
 - Pin checkout required field markers
