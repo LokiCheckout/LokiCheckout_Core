@@ -48,6 +48,23 @@ for (const theme of THEMES) test.describe(`Terms and conditions (${theme})`, fun
     await expect(agreementCheckbox).not.toBeChecked();
   });
 
+  test('should let shoppers read the agreement without accepting it', async function ({page, context}) {
+    await setupCheckout(page, context, withTheme(config, theme, agreementConfig));
+
+    const agreement = page.locator('[x-data="LokiCheckoutAgreementComponent"]').filter({hasText: agreementTitle});
+    const checkbox = getAgreementCheckbox(page);
+    const dialog = agreement.locator('dialog');
+    await expect(dialog).toBeHidden();
+
+    await agreement.getByText('View terms', {exact: true}).click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText(agreementConfig.agreement.text);
+    await dialog.getByRole('button', {name: 'Close', exact: true}).click();
+
+    await expect(dialog).toBeHidden();
+    await expect(checkbox).not.toBeChecked();
+  });
+
   test('should not allow me to finalize the checkout without agreeing to the terms', async function ({page, context}) {
     await setupCheckout(page, context, withTheme(config, theme, agreementConfig));
     await prepareCheckout(page);

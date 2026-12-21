@@ -24,14 +24,22 @@ final class AgreementContentTest extends LokiCheckoutTestCase
 
     public function testHtmlContentKeepsTablesAndRules(): void
     {
-        $content = '<table><tbody><tr><td>Visiting address:</td><td>Postal address:</td></tr></tbody></table>'
-            . '<hr><h5>Article 1</h5>';
+        $content = '<table><thead><tr><th>Visiting address</th><th>Postal address</th></tr></thead>'
+            . '<tbody><tr><td data-test="discard">Main Street</td><td>PO Box 42</td></tr></tbody>'
+            . '<tfoot><tr><td>Office</td><td>Mailing</td></tr></tfoot></table>'
+            . '<hr><h5>Article 1</h5><h6>Contact</h6><blockquote>Please contact us.</blockquote>';
         $html = $this->renderContent($content, true);
 
-        $this->assertStringContainsString('<table>', $html);
-        $this->assertStringContainsString('<td>Visiting address:</td>', $html);
+        $this->assertStringContainsString(
+            '<table><thead><tr><th>Visiting address</th><th>Postal address</th></tr></thead>',
+            $html
+        );
+        $this->assertStringContainsString('<tbody><tr><td>Main Street</td><td>PO Box 42</td></tr></tbody>', $html);
+        $this->assertStringContainsString('<tfoot><tr><td>Office</td><td>Mailing</td></tr></tfoot></table>', $html);
         $this->assertStringContainsString('<hr>', $html);
         $this->assertStringContainsString('<h5>Article 1</h5>', $html);
+        $this->assertStringContainsString('<h6>Contact</h6>', $html);
+        $this->assertStringContainsString('<blockquote>Please contact us.</blockquote>', $html);
     }
 
     public function testHtmlContentStripsScriptsAndEventHandlers(): void
