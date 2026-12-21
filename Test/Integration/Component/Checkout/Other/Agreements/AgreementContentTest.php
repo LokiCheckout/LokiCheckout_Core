@@ -22,6 +22,18 @@ final class AgreementContentTest extends LokiCheckoutTestCase
         $this->assertStringContainsString('href="/terms"', $html);
     }
 
+    public function testHtmlContentKeepsTablesAndRules(): void
+    {
+        $content = '<table><tbody><tr><td>Visiting address:</td><td>Postal address:</td></tr></tbody></table>'
+            . '<hr><h5>Article 1</h5>';
+        $html = $this->renderContent($content, true);
+
+        $this->assertStringContainsString('<table>', $html);
+        $this->assertStringContainsString('<td>Visiting address:</td>', $html);
+        $this->assertStringContainsString('<hr>', $html);
+        $this->assertStringContainsString('<h5>Article 1</h5>', $html);
+    }
+
     public function testHtmlContentStripsScriptsAndEventHandlers(): void
     {
         $content = '<p onclick="alert(1)">Terms</p><script>alert(2)</script>'

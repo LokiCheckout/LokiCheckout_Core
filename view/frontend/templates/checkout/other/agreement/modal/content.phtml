@@ -13,7 +13,11 @@ use Magento\Framework\View\Element\Template;
 /** @var AgreementInterface $agreement */
 
 $agreement = $block->getAgreement();
-$allowedTags = ['p', 'br', 'ul', 'ol', 'li', 'strong', 'em', 'b', 'i', 'u', 'a', 'span', 'div', 'h1', 'h2', 'h3', 'h4'];
+$allowedTags = [
+    'p', 'br', 'hr', 'ul', 'ol', 'li', 'strong', 'em', 'b', 'i', 'u', 'a', 'span', 'div', 'blockquote',
+    'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+    'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td',
+];
 ?>
 <span class="<?= $escaper->escapeHtml($css('italic', 'content')) ?>">
     <?php if (false === (bool)$agreement->getIsHtml()): ?>
