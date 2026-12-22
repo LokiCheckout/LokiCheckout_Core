@@ -42,6 +42,20 @@ final class AgreementContentTest extends LokiCheckoutTestCase
         $this->assertStringContainsString('<blockquote>Please contact us.</blockquote>', $html);
     }
 
+    public function testMalformedHtmlContentIsRecoveredAndLibxmlStateRestored(): void
+    {
+        $previous = libxml_use_internal_errors(false);
+        try {
+            $html = $this->renderContent('<ol><li>a</li></ul></ol><p>Rest</p>', true);
+
+            $this->assertStringContainsString('<ol><li>a</li></ol>', $html);
+            $this->assertStringContainsString('<p>Rest</p>', $html);
+            $this->assertFalse(libxml_use_internal_errors());
+        } finally {
+            libxml_use_internal_errors($previous);
+        }
+    }
+
     public function testHtmlContentStripsScriptsAndEventHandlers(): void
     {
         $content = '<p onclick="alert(1)">Terms</p><script>alert(2)</script>'

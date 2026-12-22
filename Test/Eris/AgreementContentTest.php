@@ -4,6 +4,8 @@ namespace LokiCheckout\Core\Test\Eris;
 
 use Eris\Generators;
 use Eris\TestTrait;
+use Loki\Components\Factory\ViewModelFactory;
+use LokiCheckout\Core\Component\Checkout\Other\Agreements\AgreementContent;
 use Magento\CheckoutAgreements\Api\Data\AgreementInterface;
 use Magento\Framework\Escaper;
 use PHPUnit\Framework\TestCase;
@@ -38,6 +40,8 @@ final class AgreementContentTest extends TestCase
             };
             $escaper = new Escaper();
             $css = static fn(string $classes, string $scope): string => $classes;
+            $viewModelFactory = $this->createStub(ViewModelFactory::class);
+            $viewModelFactory->method('get')->willReturn(new AgreementContent($escaper));
             ob_start();
             try {
                 require dirname(__DIR__, 2) . '/view/frontend/templates/checkout/other/agreement/modal/content.phtml';
