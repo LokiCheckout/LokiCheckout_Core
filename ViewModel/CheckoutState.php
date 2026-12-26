@@ -26,6 +26,8 @@ class CheckoutState implements ArgumentInterface
     private int $quoteId = 0;
     private array $quotes = [];
     private ?TotalsInterface $totals = null;
+    private mixed $defaultCountryId = null;
+    private bool $defaultCountryIdLoaded = false;
 
     public function __construct(
         private readonly CheckoutSession $checkoutSession,
@@ -210,17 +212,28 @@ class CheckoutState implements ArgumentInterface
         $shippingAddress = $quote->getShippingAddress();
 
         if (!$shippingAddress->getCountryId()) {
-            $defaultCountryId = $this->scopeConfig->getValue('general/country/default', ScopeInterface::SCOPE_STORE);
-            $shippingAddress->setCountryId($defaultCountryId);
+            $shippingAddress->setCountryId($this->getDefaultCountryId());
         }
 
         $billingAddress = $quote->getBillingAddress();
 
         if (!$billingAddress->getCountryId()) {
-            $defaultCountryId = $this->scopeConfig->getValue('general/country/default', ScopeInterface::SCOPE_STORE);
-            $billingAddress->setCountryId($defaultCountryId);
+            $billingAddress->setCountryId($this->getDefaultCountryId());
         }
 
         return $quote;
+    }
+
+    private function getDefaultCountryId(): mixed
+    {
+        if (false === $this->defaultCountryIdLoaded) {
+            $this->defaultCountryId = $this->scopeConfig->getValue(
+                'general/country/default',
+                ScopeInterface::SCOPE_STORE
+            );
+            $this->defaultCountryIdLoaded = true;
+        }
+
+        return $this->defaultCountryId;
     }
 }
