@@ -35,9 +35,8 @@ class AssignAdditionalBlockVariables implements ObserverInterface
             return false;
         }
 
-        if (preg_match('/^loki-checkout/', (string)$block->getNameInLayout())) {
-            return true;
-        }
-        return (bool) preg_match('/^loki-components/', (string)$block->getNameInLayout());
+        $name = (string)$block->getNameInLayout();
+
+        return str_starts_with($name, 'loki-checkout') || str_starts_with($name, 'loki-components');
     }
 }

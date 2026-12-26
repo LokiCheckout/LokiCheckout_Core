@@ -36,27 +36,23 @@ class AppendChildNameToBlockHtmlObserver implements ObserverInterface
             return;
         }
 
+        $transport = $observer->getEvent()->getTransport();
+        $html = (string) $transport->getHtml();
+
+        if (trim($html, " \f\n\r\t\v\x00") === '' || false === str_contains($html, '<div')) {
+            return;
+        }
+
         $blockAlias = $this->layout->getElementAlias($block->getNameInLayout());
         if (false === $blockAlias) {
             return;
         }
 
-        $transport = $observer->getEvent()->getTransport();
-        $html = (string) $transport->getHtml();
-
-        $html = $this->appendBlockAliasToBlockHtml($html, $blockAlias);
-        $transport->setHtml($html);
+        $transport->setHtml($this->appendBlockAliasToBlockHtml($html, $blockAlias));
     }
+
     private function appendBlockAliasToBlockHtml(string $blockHtml, string $blockAlias): string
     {
-        if (trim($blockHtml, " \f\n\r\t\v\x00") === '') {
-            return $blockHtml;
-        }
-
-        if (false === str_contains($blockHtml, '<div')) {
-            return $blockHtml;
-        }
-
         return preg_replace_callback(
             '/<([a-zA-Z][a-zA-Z0-9:-]*)([^>]*)>/',
             static function (array $matches) use ($blockAlias): string {

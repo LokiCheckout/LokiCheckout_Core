@@ -36,10 +36,12 @@ class AddDebuggingInfo implements ObserverInterface
             return;
         }
 
+        $blockName = (string)$block->getNameInLayout();
         $prefixMatch = false;
         foreach ($this->blockPrefixes as $prefix) {
-            if (preg_match('/^' . preg_quote((string)$prefix, '/') . '/', (string)$block->getNameInLayout())) {
+            if (str_starts_with($blockName, (string)$prefix)) {
                 $prefixMatch = true;
+                break;
             }
         }
 

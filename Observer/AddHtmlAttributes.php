@@ -25,7 +25,7 @@ class AddHtmlAttributes implements ObserverInterface
             return;
         }
 
-        if (!preg_match('/^loki-checkout/', (string)$block->getNameInLayout()) > 0) {
+        if (!str_starts_with((string)$block->getNameInLayout(), 'loki-checkout')) {
             return;
         }
 
