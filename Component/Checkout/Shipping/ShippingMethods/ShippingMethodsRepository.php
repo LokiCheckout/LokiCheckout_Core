@@ -7,6 +7,7 @@ use Magento\Framework\Event\ManagerInterface;
 use Magento\Framework\Exception\NoSuchEntityException;
 use Magento\Framework\Exception\StateException;
 use Magento\Quote\Api\Data\ShippingMethodInterface;
+use Magento\Quote\Model\Quote;
 use Loki\Components\Component\ComponentRepository;
 
 /**
@@ -15,7 +16,8 @@ use Loki\Components\Component\ComponentRepository;
 class ShippingMethodsRepository extends ComponentRepository
 {
     private string $currentShippingMethod = '';
-    private array $shippingMethods = [];
+    private ?array $shippingMethods = null;
+    private string $shippingMethodsKey = '';
 
     public function __construct(
         private readonly UpdateShippingMethod $updateShippingMethod,
@@ -28,11 +30,30 @@ class ShippingMethodsRepository extends ComponentRepository
      */
     public function getShippingMethods(): array
     {
-        if ($this->shippingMethods !== []) {
+        $quote = $this->getContext()->getCheckoutState()->getQuote();
+        $shippingAddress = $quote->getShippingAddress();
+
+        $key = implode('|', [
+            (string)$quote->getId(),
+            (string)$shippingAddress->getCountryId(),
+            (string)$shippingAddress->getPostcode(),
+            (string)$quote->getItemsCount(),
+        ]);
+        if ($this->shippingMethods !== null && $this->shippingMethodsKey === $key) {
             return $this->shippingMethods;
         }
 
-        $quote = $this->getContext()->getCheckoutState()->getQuote();
+        $this->shippingMethodsKey = $key;
+        $this->shippingMethods = $this->loadShippingMethods($quote);
+
+        return $this->shippingMethods;
+    }
+
+    /**
+     * @return ShippingMethodInterface[]
+     */
+    private function loadShippingMethods(Quote $quote): array
+    {
         if ($quote->isVirtual() || 0 == $quote->getItemsCount()) {
             return [];
         }
@@ -59,12 +80,13 @@ class ShippingMethodsRepository extends ComponentRepository
             $quote->collectTotals();
         }
 
+        $shippingMethods = [];
         foreach ($availableMethods as $shippingMethod) {
             $shippingMethodCode = $shippingMethod->getCarrierCode() . '_' . $shippingMethod->getMethodCode();
-            $this->shippingMethods[$shippingMethodCode] = $shippingMethod;
+            $shippingMethods[$shippingMethodCode] = $shippingMethod;
         }
 
-        return $this->shippingMethods;
+        return $shippingMethods;
     }
 
     public function getValue(): mixed
