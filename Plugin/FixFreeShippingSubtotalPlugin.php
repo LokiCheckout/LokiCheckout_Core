@@ -25,24 +25,13 @@ class FixFreeShippingSubtotalPlugin
             return $shippingMethods;
         }
 
+        $subtotal = null;
         foreach ($shippingMethods as $shippingMethodId => $shippingMethod) {
             if ($shippingMethod->getMethodCode() !== 'freeshipping') {
                 continue;
             }
 
-            $quote = $this->checkoutState->getQuote();
-            $totals = $quote->getTotals();
-
-            $subtotal = $quote->getSubtotal();
-            if ($taxIncluding && isset($totals['tax'])) {
-                $taxTotals = $totals['tax'];
-                if ($taxTotals instanceof Total) {
-                    $subtotal += (float)$taxTotals->getValue();
-                } else {
-                    $subtotal += (float)$totals['tax'];
-                }
-            }
-
+            $subtotal ??= $this->getSubtotal($taxIncluding);
             if ($subtotal >= $freeShippingSubtotal) {
                 continue;
             }
@@ -51,5 +40,26 @@ class FixFreeShippingSubtotalPlugin
         }
 
         return $shippingMethods;
+    }
+
+    private function getSubtotal(bool $taxIncluding): float
+    {
+        $quote = $this->checkoutState->getQuote();
+        $subtotal = (float)$quote->getSubtotal();
+        if (!$taxIncluding) {
+            return $subtotal;
+        }
+
+        $totals = $quote->getTotals();
+        if (!isset($totals['tax'])) {
+            return $subtotal;
+        }
+
+        $taxTotals = $totals['tax'];
+        if ($taxTotals instanceof Total) {
+            return $subtotal + (float)$taxTotals->getValue();
+        }
+
+        return $subtotal + (float)$taxTotals;
     }
 }
