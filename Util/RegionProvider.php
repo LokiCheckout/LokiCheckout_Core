@@ -36,7 +36,7 @@ class RegionProvider
     {
         $regionId = $this->getRegionId($address->getCountryId(), $regionName);
         if ($regionId > 0) {
-            $address->setRegionId($this->getRegionId($address->getCountryId(), $regionName));
+            $address->setRegionId($regionId);
         }
 
         $address->setRegionCode($regionName);
