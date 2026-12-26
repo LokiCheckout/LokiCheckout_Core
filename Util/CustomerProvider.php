@@ -19,6 +19,9 @@ use Magento\Framework\UrlFactory;
 
 class CustomerProvider
 {
+    /** @var CustomerInterface[] */
+    private array $customers = [];
+
     /** @var AddressInterface[][] */
     private array $addresses = [];
 
@@ -130,8 +133,8 @@ class CustomerProvider
 
     private function getCustomer(): CustomerInterface
     {
-        $customerId = $this->checkoutState->getCustomerSession()->getCustomerId();
-        return $this->customerRepository->getById((int)$customerId);
+        $customerId = (int)$this->checkoutState->getCustomerSession()->getCustomerId();
+        return $this->customers[$customerId] ??= $this->customerRepository->getById($customerId);
     }
 
     private function getAddressInline(AddressInterface $address): string
