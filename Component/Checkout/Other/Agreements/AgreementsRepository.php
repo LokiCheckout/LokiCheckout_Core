@@ -10,14 +10,19 @@ use Loki\Components\Component\ComponentRepository;
  */
 class AgreementsRepository extends ComponentRepository
 {
+    private ?array $checkoutAgreements = null;
+
     /**
      * @return AgreementInterface[]
      */
     public function getCheckoutAgreements(): array
     {
-        $searchCriteria = $this->getContext()->getActiveStoreAgreementsFilter()->buildSearchCriteria();
+        if ($this->checkoutAgreements === null) {
+            $searchCriteria = $this->getContext()->getActiveStoreAgreementsFilter()->buildSearchCriteria();
+            $this->checkoutAgreements = $this->getContext()->getCheckoutAgreementsList()->getList($searchCriteria);
+        }
 
-        return $this->getContext()->getCheckoutAgreementsList()->getList($searchCriteria);
+        return $this->checkoutAgreements;
     }
 
     public function getValue(): mixed
