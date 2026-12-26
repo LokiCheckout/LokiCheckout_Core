@@ -21,7 +21,9 @@ class PaymentMethodsRepository extends ComponentRepository
 {
     private ?string $defaultPaymentMethod = null;
 
-    private ?float $defaultPaymentMethodGrandTotal = null;
+    private ?array $paymentMethods = null;
+
+    private ?array $paymentMethodsQuoteState = null;
 
     public function __construct(
         private PaymentMethodManagementInterface $paymentMethodManagement,
@@ -35,6 +37,11 @@ class PaymentMethodsRepository extends ComponentRepository
     public function getPaymentMethods(): array
     {
         $quote = $this->getQuote();
+        $this->refreshPaymentMethodsQuoteState($quote);
+        if ($this->paymentMethods !== null) {
+            return $this->paymentMethods;
+        }
+
         $paymentMethods = $this->getContext()->getPaymentMethodManagement()->getList($quote->getId());
 
         $applicablePaymentMethods = array_values(array_filter(
@@ -42,20 +49,31 @@ class PaymentMethodsRepository extends ComponentRepository
             fn ($paymentMethod) => $this->zeroTotal->isApplicable($paymentMethod, $quote)
         ));
 
-        return $applicablePaymentMethods !== [] ? $applicablePaymentMethods : $paymentMethods;
+        $this->paymentMethods = $applicablePaymentMethods !== [] ? $applicablePaymentMethods : $paymentMethods;
+
+        return $this->paymentMethods;
     }
 
     public function getDefaultPayment(): string
     {
-        $grandTotal = (float)$this->getQuote()->getBaseGrandTotal();
-        if ($this->defaultPaymentMethod !== null && $this->defaultPaymentMethodGrandTotal === $grandTotal) {
-            return $this->defaultPaymentMethod;
+        $this->refreshPaymentMethodsQuoteState($this->getQuote());
+
+        return $this->defaultPaymentMethod ??= $this->resolveDefaultPayment();
+    }
+
+    private function refreshPaymentMethodsQuoteState(Quote $quote): void
+    {
+        $quoteState = [$quote->getId(), (float)$quote->getGrandTotal(), (float)$quote->getBaseGrandTotal()];
+        if ($this->paymentMethodsQuoteState !== $quoteState) {
+            $this->invalidatePaymentMethods();
+            $this->paymentMethodsQuoteState = $quoteState;
         }
+    }
 
-        $this->defaultPaymentMethodGrandTotal = $grandTotal;
-        $this->defaultPaymentMethod = $this->resolveDefaultPayment();
-
-        return $this->defaultPaymentMethod;
+    private function invalidatePaymentMethods(): void
+    {
+        $this->paymentMethods = null;
+        $this->defaultPaymentMethod = null;
     }
 
     private function resolveDefaultPayment(): string
@@ -125,10 +143,14 @@ class PaymentMethodsRepository extends ComponentRepository
         $quote = $this->getQuote();
 
         if ($this->isEmptyPaymentMethod($value)) {
-            $quote->setPaymentMethod($value);
-            $quote->getPayment()->setMethod('');
-            $quote->getPayment()->setAdditionalInformation([]);
-            $this->getContext()->getCheckoutState()->saveQuote($quote);
+            try {
+                $quote->setPaymentMethod($value);
+                $quote->getPayment()->setMethod('');
+                $quote->getPayment()->setAdditionalInformation([]);
+                $this->getContext()->getCheckoutState()->saveQuote($quote);
+            } finally {
+                $this->invalidatePaymentMethods();
+            }
             return;
         }
 
@@ -145,6 +167,8 @@ class PaymentMethodsRepository extends ComponentRepository
         } catch (LocalizedException $exception) {
             $this->component->getLocalMessageRegistry()->addError($exception->getMessage());
             return;
+        } finally {
+            $this->invalidatePaymentMethods();
         }
 
         $this->eventManager->dispatch('loki_checkout_payment_method_update', [
