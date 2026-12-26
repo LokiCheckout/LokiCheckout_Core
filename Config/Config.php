@@ -15,6 +15,9 @@ use LokiCheckout\Core\ViewModel\CheckoutState;
 
 class Config implements ArgumentInterface
 {
+    /** @var array<string, array{layout: GridLayout, grids: array<string, Grid>}> */
+    private array $gridsByLayout = [];
+
     public function __construct(
         private readonly CheckoutState $checkoutState,
         private readonly ScopeConfigInterface $scopeConfig,
@@ -110,6 +113,16 @@ class Config implements ArgumentInterface
         $gridLayout = $this->xmlConfig->getGridLayout($gridLayoutName);
         $countryId = $this->getCurrentCountryId((string)$block->getGridAddressType());
 
+        if (($this->gridsByLayout[$gridLayoutName]['layout'] ?? null) !== $gridLayout) {
+            $this->gridsByLayout[$gridLayoutName] = ['layout' => $gridLayout, 'grids' => []];
+        }
+
+        return $this->gridsByLayout[$gridLayoutName]['grids'][$countryId] ??=
+            $this->resolveGrid($gridLayout, $countryId);
+    }
+
+    private function resolveGrid(GridLayout $gridLayout, string $countryId): Grid
+    {
         try {
             return $gridLayout->getGridByCountryId($countryId);
         } catch (RuntimeException $e) {

@@ -14,11 +14,35 @@ use LokiCheckout\Core\Exception\UnknownSkinException;
 
 class XmlConfig extends DataConfig
 {
+    /** @var array<string, Skin>|null */
+    private ?array $skins = null;
+
+    /** @var array<string, GridLayout>|null */
+    private ?array $gridLayouts = null;
+
+    public function merge(array $config): void
+    {
+        parent::merge($config);
+        $this->skins = null;
+        $this->gridLayouts = null;
+    }
+
+    public function reset(): void
+    {
+        $this->skins = null;
+        $this->gridLayouts = null;
+        parent::reset();
+    }
+
     /**
      * @return Skin[]
      */
     public function getSkins(): array
     {
+        if ($this->skins !== null) {
+            return $this->skins;
+        }
+
         $skins = [];
         $skinsData = (array)$this->get('skins');
         foreach ($skinsData as $skinData) {
@@ -40,7 +64,7 @@ class XmlConfig extends DataConfig
             $skins[$skinName] = $this->createSkin($skinData);
         }
 
-        return $skins;
+        return $this->skins = $skins;
     }
 
     private function getSkinData(?string $skinName = null): array
@@ -109,12 +133,16 @@ class XmlConfig extends DataConfig
      */
     public function getGridLayouts(): array
     {
+        if ($this->gridLayouts !== null) {
+            return $this->gridLayouts;
+        }
+
         $gridLayouts = [];
         foreach ($this->getGridLayoutArrays() as $gridLayoutName => $gridLayoutArray) {
             $gridLayouts[$gridLayoutName] = $this->createGridLayout($gridLayoutName, $gridLayoutArray);
         }
 
-        return $gridLayouts;
+        return $this->gridLayouts = $gridLayouts;
     }
 
     /**

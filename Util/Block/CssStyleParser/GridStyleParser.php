@@ -39,10 +39,12 @@ class GridStyleParser implements CssStyleParserInterface
 
     private function getDefaultCssStyles(): array
     {
+        $gridLayout = $this->config->getGridLayout();
+
         return [
-            '--loki-sort-order' => $this->config->getGridLayout()->getDefaultSortOrder(),
-            '--loki-col-span' => $this->config->getGridLayout()->getDefaultColSpan(),
-            '--loki-md-col-span' => $this->config->getGridLayout()->getDefaultMdColSpan(),
+            '--loki-sort-order' => $gridLayout->getDefaultSortOrder(),
+            '--loki-col-span' => $gridLayout->getDefaultColSpan(),
+            '--loki-md-col-span' => $gridLayout->getDefaultMdColSpan(),
         ];
     }
 
