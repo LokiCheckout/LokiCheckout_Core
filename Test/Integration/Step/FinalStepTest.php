@@ -6,6 +6,7 @@ use Loki\Components\Exception\RedirectException;
 use LokiCheckout\Core\Step\FinalStep;
 use LokiCheckout\Core\Test\Integration\LokiCheckoutTestCase;
 use LokiCheckout\Core\Test\Integration\Trait\SaveShippingAddressValues;
+use LokiCheckout\Core\ViewModel\CheckoutState;
 use Magento\Catalog\Test\Fixture\Product as ProductFixture;
 use Magento\Framework\Exception\LocalizedException;
 use Magento\Quote\Api\CartManagementInterface;
@@ -13,6 +14,7 @@ use Magento\Quote\Api\CartRepositoryInterface;
 use Magento\Quote\Model\Quote;
 use Magento\Quote\Test\Fixture\AddProductToCart as AddProductToCartFixture;
 use Magento\Quote\Test\Fixture\GuestCart as GuestCartFixture;
+use Magento\Sales\Api\OrderRepositoryInterface;
 use Magento\TestFramework\Fixture\AppArea;
 use Magento\TestFramework\Fixture\Config as ConfigFixture;
 use Magento\TestFramework\Fixture\DataFixture;
@@ -87,6 +89,33 @@ class FinalStepTest extends LokiCheckoutTestCase
     public function testSingleUsePaymentDataIsClearedAfterUnexpectedPlaceOrderFailure(): void
     {
         $this->assertSingleUsePaymentDataIsClearedAfterFailure(new RuntimeException('Gateway down'));
+    }
+
+    #[
+        ConfigFixture('carriers/flatrate/active', 1, 'store', 'default'),
+        ConfigFixture('carriers/flatrate/type', 'O', 'store', 'default'),
+        ConfigFixture('carriers/flatrate/price', 5, 'store', 'default'),
+        ConfigFixture('carriers/freeshipping/active', 0, 'store', 'default'),
+        ConfigFixture('payment/checkmo/active', 1, 'store', 'default'),
+        ConfigFixture('sales_email/order/enabled', 0, 'store', 'default'),
+    ]
+    public function testFirstAvailableRateIsPricedWhenNoMethodWasSelected(): void
+    {
+        $this->getCart();
+        $quote = $this->prepareQuoteForSubmit();
+        $address = $quote->getShippingAddress();
+        $address->setShippingMethod('');
+        foreach ($quote->getExtensionAttributes()?->getShippingAssignments() ?? [] as $assignment) {
+            $assignment->getShipping()->setMethod('');
+        }
+        $this->getObjectManager()->get(CartRepositoryInterface::class)->save($quote);
+
+        self::assertTrue($this->getSubject()->submit(false));
+        $session = $this->getObjectManager()->get(CheckoutState::class)->getCheckoutSession();
+        $order = $this->getObjectManager()->get(OrderRepositoryInterface::class)
+            ->get((int) $session->getLastOrderId());
+        self::assertSame('flatrate_flatrate', $order->getShippingMethod());
+        self::assertEquals(5.0, $order->getShippingAmount());
     }
 
     private function assertSingleUsePaymentDataIsClearedAfterFailure(Throwable $exception): void

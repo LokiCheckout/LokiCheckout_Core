@@ -19,6 +19,7 @@ use Magento\Quote\Api\CartManagementInterface;
 use Magento\Quote\Api\CartRepositoryInterface;
 use Magento\Quote\Api\Data\CartInterface;
 use Magento\Quote\Model\Quote;
+use Magento\Quote\Model\Quote\Address;
 use Magento\Sales\Api\Data\OrderInterface;
 use Magento\Sales\Api\OrderRepositoryInterface;
 use Magento\Sales\Model\Order;
@@ -78,22 +79,8 @@ class FinalStep
         $this->limitPaymentProcessing();
 
         if (!$quote->isVirtual()) {
-            $shippingAddress = $quote->getShippingAddress();
-            $shippingMethod = $shippingAddress->getShippingMethod();
-
-            if (empty($shippingMethod)) {
-                $rates = $shippingAddress->getAllShippingRates();
-                if (!empty($rates)) {
-                    $firstRate = reset($rates);
-                    $shippingMethod = $firstRate->getCode();
-                }
-            }
-
-            if (!empty($shippingMethod)) {
-                $shippingAddress->setShippingMethod($shippingMethod);
-                $shippingAddress->save(); // @phpstan-ignore-line
-            }
-
+            $this->validateShippingMethod($quote);
+            $shippingDestination = $this->getShippingDestination($quote->getShippingAddress());
             $quote->setInventoryProcessed(false);
         }
 
@@ -101,6 +88,12 @@ class FinalStep
 
         foreach ($this->taskListing->getTasks() as $task) {
             $task->beforePlaceOrder($quote);
+        }
+
+        if (isset($shippingDestination)
+            && $shippingDestination !== $this->getShippingDestination($quote->getShippingAddress())
+        ) {
+            $this->validateShippingMethod($quote);
         }
 
         $this->cartRepository->save($quote);
@@ -139,6 +132,58 @@ class FinalStep
         }
 
         return true;
+    }
+
+    private function validateShippingMethod(Quote $quote): void
+    {
+        $address = $quote->getShippingAddress();
+        $selectedMethod = (string) $address->getShippingMethod();
+        try {
+            $address->setCollectShippingRates(true);
+            $quote->setTotalsCollectedFlag(false);
+            $quote->collectTotals();
+
+            foreach ($address->getAllShippingRates() as $rate) {
+                $code = (string) $rate->getCode();
+                if ($code === '' || (string) $rate->getMethod() === '' || $rate->getErrorMessage()
+                    || ($selectedMethod !== '' && $selectedMethod !== $code)
+                ) {
+                    continue;
+                }
+
+                foreach ($quote->getExtensionAttributes()?->getShippingAssignments() ?? [] as $assignment) {
+                    $assignment->getShipping()->setMethod($code);
+                }
+                if ($selectedMethod === '') {
+                    $address->setShippingMethod($code);
+                    $quote->setTotalsCollectedFlag(false);
+                    $quote->collectTotals();
+                }
+
+                return;
+            }
+        } catch (Throwable $exception) {
+            $this->logger->critical($exception);
+            $this->messageManager->addErrorMessage(__('Shipping methods could not be refreshed. Please try again.'));
+            throw $this->getCheckoutRedirect();
+        }
+
+        $this->messageManager->addErrorMessage(__('Please select a valid shipping method.'));
+        throw $this->getCheckoutRedirect();
+    }
+
+    /** @return list<mixed> */
+    private function getShippingDestination(Address $address): array
+    {
+        return [
+            $address->getShippingMethod(),
+            $address->getCountryId(),
+            $address->getRegionId(),
+            $address->getRegion(),
+            $address->getPostcode(),
+            $address->getCity(),
+            $address->getStreet(),
+        ];
     }
 
     /**
