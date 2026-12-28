@@ -246,7 +246,6 @@
 
                 <block
                     name="loki-checkout.billing.address.vat_id" as="vat_id"
-                    ifconfig="customer/address/taxvat_show"
                     template="Loki_FieldComponents::form/field.phtml">
                     <arguments>
                         <argument name="field_attributes" xsi:type="array">

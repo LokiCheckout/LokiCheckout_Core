@@ -28,6 +28,7 @@ final class HiddenFieldsPageTest extends LokiCheckoutTestCase
     #[ConfigFixture('customer/address/company_show', '0', 'store', 'default')]
     #[ConfigFixture('customer/address/prefix_show', '0', 'store', 'default')]
     #[ConfigFixture('customer/address/taxvat_show', '', 'store', 'default')]
+    #[ConfigFixture('customer/create_account/vat_frontend_visibility', '0', 'store', 'default')]
     #[ConfigFixture('customer/address/dob_show', '0', 'store', 'default')]
     #[ConfigFixture('customer/address/gender_show', '0', 'store', 'default')]
     #[ConfigFixture('customer/address/middlename_show', '0', 'store', 'default')]
