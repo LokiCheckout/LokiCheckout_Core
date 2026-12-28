@@ -35,14 +35,15 @@ $unavailableMessage = $childRenderer->html($block, 'unavailable', ['methods' => 
         <?= /* @noEscape */ $unavailableMessage ?>
     <?php elseif (!empty($shippingMethods)): ?>
         <ul>
-            <?php foreach ($shippingMethods as $shippingMethod): ?>
+            <?php foreach ($shippingMethods as $rateKey => $shippingMethod): ?>
                 <?php $code = $shippingMethod->getCarrierCode() . '_' . $shippingMethod->getMethodCode(); ?>
                 <?= /* @noEscape */ $blockRenderer->html(
                     $block,
                     'loki-checkout.shipping.methods.item',
                     [
-                        'method' => $shippingMethod,
-                        'code'   => $code,
+                        'method'   => $shippingMethod,
+                        'code'     => $code,
+                        'rate_key' => $rateKey,
                     ]
                 ) ?>
             <?php endforeach; ?>

@@ -74,6 +74,47 @@ final class ShippingMethodsRepositoryTest extends TestCase
         self::assertSame([], $this->repository->getShippingMethods());
     }
 
+    public function testKeepsMultipleUnavailableRatesFromTheSameCarrier(): void
+    {
+        $standard = $this->createMethod('flat', 'standard');
+        $firstError = $this->createStub(ShippingMethodInterface::class);
+        $firstError->method('getCarrierCode')->willReturn('flat');
+        $firstError->method('getAvailable')->willReturn(false);
+        $firstError->method('getErrorMessage')->willReturn('Express is unavailable');
+        $secondError = $this->createStub(ShippingMethodInterface::class);
+        $secondError->method('getCarrierCode')->willReturn('flat');
+        $secondError->method('getAvailable')->willReturn(false);
+        $secondError->method('getErrorMessage')->willReturn('Economy is unavailable');
+
+        $this->management->method('getList')->willReturn([$firstError, $standard, $secondError]);
+        $methods = $this->repository->getShippingMethods();
+
+        self::assertSame(
+            ['Express is unavailable', 'Economy is unavailable'],
+            array_values(array_filter(array_map(static fn ($method) => $method->getErrorMessage(), $methods)))
+        );
+        self::assertSame($standard, $methods['flat_standard']);
+    }
+
+    public function testAnUnavailableRateDoesNotClaimTheSelectableRateKey(): void
+    {
+        $standard = $this->createMethod('flat', 'standard');
+        $error = $this->createStub(ShippingMethodInterface::class);
+        $error->method('getCarrierCode')->willReturn('flat');
+        $error->method('getMethodCode')->willReturn('standard');
+        $error->method('getAvailable')->willReturn(false);
+        $this->management->method('getList')->willReturn([$error, $standard], [$standard, $error]);
+
+        $methods = $this->repository->getShippingMethods();
+        self::assertSame([$error, $standard], array_values($methods));
+        self::assertSame($standard, $methods['flat_standard']);
+
+        $this->postcode = '90210';
+        $methods = $this->repository->getShippingMethods();
+        self::assertSame([$standard, $error], array_values($methods));
+        self::assertSame($standard, $methods['flat_standard']);
+    }
+
     public function testVirtualQuoteIsCached(): void
     {
         $this->virtual = true;

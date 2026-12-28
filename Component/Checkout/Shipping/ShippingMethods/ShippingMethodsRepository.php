@@ -80,9 +80,25 @@ class ShippingMethodsRepository extends ComponentRepository
             $quote->collectTotals();
         }
 
+        $methodCodes = [];
+        $selectableCodes = [];
+        foreach ($availableMethods as $index => $shippingMethod) {
+            $methodCodes[$index] = $shippingMethod->getCarrierCode() . '_' . $shippingMethod->getMethodCode();
+            if ($shippingMethod->getAvailable() !== false) {
+                $selectableCodes[$methodCodes[$index]] = true;
+            }
+        }
+
         $shippingMethods = [];
-        foreach ($availableMethods as $shippingMethod) {
-            $shippingMethodCode = $shippingMethod->getCarrierCode() . '_' . $shippingMethod->getMethodCode();
+        foreach ($availableMethods as $index => $shippingMethod) {
+            $shippingMethodCode = $methodCodes[$index];
+            if ($shippingMethod->getAvailable() === false
+                && (isset($shippingMethods[$shippingMethodCode]) || isset($selectableCodes[$shippingMethodCode]))
+            ) {
+                $shippingMethods[] = $shippingMethod;
+                continue;
+            }
+
             $shippingMethods[$shippingMethodCode] = $shippingMethod;
         }
 

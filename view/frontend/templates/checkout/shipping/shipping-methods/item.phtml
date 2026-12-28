@@ -29,6 +29,8 @@ use Magento\Quote\Model\Cart\ShippingMethod;
 $viewModel = $block->getViewModel();
 
 $code = $block->getCode();
+$rateKey = $block->getData('rate_key');
+$disabledInputId = 'shipping-' . $code . (is_int($rateKey) ? '-' . $rateKey : '');
 $shippingMethod = $block->getMethod();
 $isCurrent = $viewModel->getValue() === $code;
 $showHidden = (bool)$block->getShowHidden(); // @doc
@@ -87,7 +89,7 @@ if ($shipmentIcon) {
                 class="<?= $escaper->escapeHtml($inputCss) ?>"
             >
         <?php else: ?>
-            <input type="radio" id="shipping-<?= $escaper->escapeHtml($code) ?>" disabled/>
+            <input type="radio" id="<?= $escaper->escapeHtmlAttr($disabledInputId) ?>" disabled/>
         <?php endif; ?>
 
             <?= /* @noEscape */ $shipmentIcon ?>
