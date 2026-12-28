@@ -17,6 +17,10 @@ use Magento\Quote\Model\Cart\ShippingMethod;
 /** @var PriceFormatter $priceFormatter */
 
 $shippingMethod = $block->getMethod();
+if (!$shippingMethod->getAvailable()) {
+    return;
+}
+
 $priceFormatter = $viewModelFactory->create(PriceFormatter::class);
 ?>
 <span class="<?= $escaper->escapeHtml($css('')) ?>">
