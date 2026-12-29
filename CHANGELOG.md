@@ -5,8 +5,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [2.9.6] - 29 December 2026
 ### Fixed
-- Keep tables, horizontal rules and h5/h6 headings in HTML agreement content
+- Require shoppers to confirm their order after returning from a payment provider. Opening the return URL no longer places the order.
+- Preserve Luma postcode validation when Loki Checkout is disabled.
+- Reject unavailable shipping methods at order placement and skip unavailable rates when choosing a fallback.
+- Show all carrier error messages, including multiple errors from the same carrier.
+- Hide prices and “Free” labels for unavailable shipping methods.
+- Preserve tables, horizontal rules, blockquotes, and level-five and level-six headings in HTML agreements.
+- Stop logging critical errors when malformed agreement HTML can be recovered.
+
+### Changed
+- Reuse shipping and payment method results within a request, including empty results, and avoid repeated free-shipping subtotal lookups.
+- Reuse customer, agreement, checkout configuration, country, and region lookups within a request.
+- Reduce work in checkout block observers without changing rendered output.
 
 ## [2.9.5] - 18 December 2026
 ### Fixed
