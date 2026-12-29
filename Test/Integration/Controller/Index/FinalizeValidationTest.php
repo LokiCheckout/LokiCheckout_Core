@@ -6,14 +6,18 @@ use LokiCheckout\Core\Controller\Index\Finalize;
 use LokiCheckout\Core\Step\FinalStep\FinalizeToken;
 use LokiCheckout\Core\Test\Integration\LokiCheckoutTestCase;
 use Magento\Catalog\Test\Fixture\Product as ProductFixture;
+use Magento\Framework\App\Request\Http;
 use Magento\Framework\App\RequestInterface;
 use Magento\Framework\Controller\Result\Redirect;
 use Magento\Framework\Controller\ResultInterface;
+use Magento\Framework\Data\Form\FormKey;
 use Magento\Framework\Message\ManagerInterface;
 use Magento\Framework\Message\MessageInterface;
+use Magento\Framework\View\Result\Page;
 use Magento\Quote\Api\CartRepositoryInterface;
 use Magento\Quote\Test\Fixture\AddProductToCart as AddProductToCartFixture;
 use Magento\Quote\Test\Fixture\GuestCart as GuestCartFixture;
+use Magento\Sales\Model\ResourceModel\Order\CollectionFactory as OrderCollectionFactory;
 use Magento\TestFramework\Fixture\AppArea;
 use Magento\TestFramework\Fixture\Config as ConfigFixture;
 use Magento\TestFramework\Fixture\DataFixture;
@@ -27,6 +31,43 @@ use Magento\TestFramework\Fixture\DataFixture;
 final class FinalizeValidationTest extends LokiCheckoutTestCase
 {
     #[ConfigFixture('loki_checkout/general/enable', 1, 'store', 'default')]
+    public function testPaymentReturnGetShowsConfirmationWithoutConsumingToken(): void
+    {
+        $this->getCart();
+        $finalizeToken = $this->getObjectManager()->get(FinalizeToken::class);
+        $token = $finalizeToken->getToken();
+        /** @var Http $request */
+        $request = $this->getObjectManager()->get(RequestInterface::class);
+        $request->setMethod('GET');
+        $request->setParam(FinalizeToken::PARAM_NAME, $token);
+
+        $result = $this->getObjectManager()->create(Finalize::class, ['request' => $request])->execute();
+
+        $this->assertTrue($token === $finalizeToken->getToken(), 'GET consumed the return token');
+        $this->assertInstanceOf(Page::class, $result);
+    }
+
+    #[ConfigFixture('loki_checkout/general/enable', 1, 'store', 'default')]
+    public function testPaymentReturnRendersPostForm(): void
+    {
+        $this->getCart();
+        $finalizeToken = $this->getObjectManager()->get(FinalizeToken::class);
+        $token = $finalizeToken->getToken();
+        $this->getRequest()->setMethod('GET');
+        $this->getRequest()->setQueryValue(FinalizeToken::PARAM_NAME, $token);
+
+        $this->dispatch('loki_checkout/index/finalize');
+
+        $body = $this->getResponse()->getBody();
+        $this->assertSame(200, $this->getResponse()->getHttpResponseCode());
+        $this->assertStringContainsString('method="post"', $body);
+        $this->assertStringContainsString('name="form_key"', $body);
+        $this->assertStringContainsString('name="' . FinalizeToken::PARAM_NAME . '"', $body);
+        $this->assertStringContainsString($token, $body);
+        $this->assertTrue($finalizeToken->isValid($token));
+    }
+
+    #[ConfigFixture('loki_checkout/general/enable', 1, 'store', 'default')]
     #[ConfigFixture('carriers/flatrate/active', 1, 'store', 'default')]
     #[ConfigFixture('payment/checkmo/active', 1, 'store', 'default')]
     public function testCompleteQuoteIsSubmitted(): void
@@ -34,12 +75,17 @@ final class FinalizeValidationTest extends LokiCheckoutTestCase
         $cart = $this->getCart();
         $this->prepareQuote();
 
-        $result = $this->executeFinalize();
+        $token = $this->getObjectManager()->get(FinalizeToken::class)->getToken();
+        $result = $this->executeFinalize($token);
 
         $this->assertInstanceOf(Redirect::class, $result);
 
         $quote = $this->getObjectManager()->get(CartRepositoryInterface::class)->get((int)$cart->getId());
         $this->assertFalse((bool)$quote->getIsActive(), 'Quote was not converted into an order');
+
+        $this->assertInstanceOf(Redirect::class, $this->executeFinalize($token));
+        $orders = $this->getObjectManager()->get(OrderCollectionFactory::class)->create();
+        $this->assertSame(1, (int)$orders->addFieldToFilter('quote_id', (int)$cart->getId())->getSize());
     }
 
     #[ConfigFixture('loki_checkout/general/enable', 1, 'store', 'default')]
@@ -49,7 +95,8 @@ final class FinalizeValidationTest extends LokiCheckoutTestCase
     {
         $cart = $this->getCart();
 
-        $result = $this->executeFinalize();
+        $token = $this->getObjectManager()->get(FinalizeToken::class)->getToken();
+        $result = $this->executeFinalize($token);
 
         $this->assertInstanceOf(Redirect::class, $result);
 
@@ -69,13 +116,18 @@ final class FinalizeValidationTest extends LokiCheckoutTestCase
         $this->assertEmpty($quote->getReservedOrderId());
     }
 
-    private function executeFinalize(): ResultInterface
+    private function executeFinalize(string $token): ResultInterface
     {
-        $token = $this->getObjectManager()->get(FinalizeToken::class)->getToken();
-        $request = $this->getObjectManager()->get(RequestInterface::class);
-        $request->setParam(FinalizeToken::PARAM_NAME, $token);
+        $objectManager = $this->getObjectManager();
+        /** @var Http $request */
+        $request = $objectManager->create(RequestInterface::class);
+        $request->setMethod('POST');
+        $request->setPostValue([
+            FinalizeToken::PARAM_NAME => $token,
+            'form_key' => $objectManager->get(FormKey::class)->getFormKey(),
+        ]);
 
-        $subject = $this->getObjectManager()->create(Finalize::class, ['request' => $request]);
+        $subject = $objectManager->create(Finalize::class, ['request' => $request]);
 
         return $subject->execute();
     }

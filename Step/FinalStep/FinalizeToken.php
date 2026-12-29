@@ -47,17 +47,17 @@ class FinalizeToken
         return $this->urlFactory->create()->getUrl('loki_checkout/index/finalize', ['_query' => $params]);
     }
 
+    public function isValid(string $token): bool
+    {
+        return $this->matchesSessionToken($token) && !$this->isExpired();
+    }
+
     /**
      * Validate and consume the token
      */
     public function validate(string $token): bool
     {
-        $sessionToken = (string)$this->checkoutSession->getData(self::SESSION_KEY);
-        if ($sessionToken === '' || $token === '') {
-            return false;
-        }
-
-        if (false === hash_equals($sessionToken, $token)) {
+        if (!$this->matchesSessionToken($token)) {
             return false;
         }
 
@@ -66,6 +66,13 @@ class FinalizeToken
         $this->checkoutSession->unsetData(self::SESSION_KEY_CREATED_AT);
 
         return false === $expired;
+    }
+
+    private function matchesSessionToken(string $token): bool
+    {
+        $sessionToken = (string)$this->checkoutSession->getData(self::SESSION_KEY);
+
+        return $sessionToken !== '' && $token !== '' && hash_equals($sessionToken, $token);
     }
 
     private function isExpired(): bool

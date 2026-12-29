@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+use LokiCheckout\Core\Step\FinalStep\FinalizeToken;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+?>
+<form action="<?= $escaper->escapeUrl($block->getUrl('loki_checkout/index/finalize')) ?>" method="post">
+    <?= $block->getBlockHtml('formkey') ?>
+    <input type="hidden" name="<?= $escaper->escapeHtmlAttr(FinalizeToken::PARAM_NAME) ?>"
+           value="<?= $escaper->escapeHtmlAttr($block->getRequest()->getParam(FinalizeToken::PARAM_NAME)) ?>">
+    <button type="submit" class="action primary">
+        <?= $escaper->escapeHtml(__('Complete your order')) ?>
+    </button>
+</form>
