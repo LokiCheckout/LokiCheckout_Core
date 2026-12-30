@@ -28,16 +28,13 @@ class DobValidator implements ValidatorInterface
             return [__('Please enter a valid date of birth')];
         }
 
-        $minimumAge = $this->getMinimumAge($component);
-        $minimumAgeTimestamp = $minimumAge * 365 * 24 * 60 * 60;
-        if (time() - $dob < $minimumAgeTimestamp) {
-            return [__('You need to be at least %1 years old', $minimumAge)];
+        $dateOfBirth = date('Y-m-d', $dob);
+        if ($dateOfBirth > $this->getLatestDateOfBirth($component)) {
+            return [__('You need to be at least %1 years old', $this->getMinimumAge($component))];
         }
 
-        $maximumAge = $this->getMaximumAge($component);
-        $maximumAgeTimestamp = $maximumAge * 365 * 24 * 60 * 60;
-        if (time() - $dob > $maximumAgeTimestamp) {
-            return [__('You need to be younger than %1 years old', $maximumAge)];
+        if ($dateOfBirth < $this->getEarliestDateOfBirth($component)) {
+            return [__('You need to be younger than %1 years old', $this->getMaximumAge($component))];
         }
 
         return true;
@@ -65,5 +62,29 @@ class DobValidator implements ValidatorInterface
         }
 
         return $this->maximumAge;
+    }
+
+    public function getEarliestDateOfBirth(?ComponentInterface $component = null): string
+    {
+        $date = $this->getDateYearsAgo($this->getMaximumAge($component));
+
+        return date('Y-m-d', (int)strtotime($date . ' +1 day'));
+    }
+
+    public function getLatestDateOfBirth(?ComponentInterface $component = null): string
+    {
+        return $this->getDateYearsAgo($this->getMinimumAge($component));
+    }
+
+    private function getDateYearsAgo(int $years): string
+    {
+        $year = (int)date('Y') - $years;
+        $month = (int)date('n');
+        $day = (int)date('j');
+        if (false === checkdate($month, $day, $year)) {
+            $day--;
+        }
+
+        return sprintf('%04d-%02d-%02d', $year, $month, $day);
     }
 }

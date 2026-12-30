@@ -59,13 +59,10 @@ class DobViewModel extends QuoteFieldViewModel
 
     public function getFieldAttributes(array $customAttributes = []): array
     {
-        $minTimestamp = time() - 60 * 60 * 24 * 365 * $this->dobValidator->getMaximumAge($this->getComponent());
-        $maxTimestamp = time() - 60 * 60 * 24 * 365 * $this->dobValidator->getMinimumAge($this->getComponent());
-
         return [
             ...parent::getFieldAttributes($customAttributes),
-            'min' => date('Y-m-d', $minTimestamp),
-            'max' => date('Y-m-d', $maxTimestamp),
+            'min' => $this->dobValidator->getEarliestDateOfBirth($this->getComponent()),
+            'max' => $this->dobValidator->getLatestDateOfBirth($this->getComponent()),
         ];
     }
 }
