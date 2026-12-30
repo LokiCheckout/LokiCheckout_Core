@@ -76,7 +76,7 @@ class StreetLines
     public function getStreet4(): string
     {
         if ($this->maximumNumber === 4) {
-            return $this->street4;
+            return trim($this->street4, " \f\n\r\t\v\x00");
         }
 
         return '';
