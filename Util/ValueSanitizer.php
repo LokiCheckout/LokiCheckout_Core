@@ -6,9 +6,12 @@ class ValueSanitizer
 {
     public function sanitize(string $value, string $name = ''): string
     {
-        $value = trim($value, " \f\n\r\t\v\x00");
         $value = html_entity_decode($value);
-        $value = strip_tags($value);
+        do {
+            $previousValue = $value;
+            $value = trim(strip_tags($value), " \f\n\r\t\v\x00");
+        } while ($value !== $previousValue);
+
         $value = htmlentities($value);
         return $value;
     }
