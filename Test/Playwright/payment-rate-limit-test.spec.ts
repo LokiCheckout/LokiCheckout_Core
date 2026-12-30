@@ -1,9 +1,9 @@
 import {PaymentMethod, PlaceOrderButton, SuccessPage} from '@loki-checkout/checkout-objects';
-import {bootstrapFormKey, postAction} from '@loki/helper/request';
 import {setupCheckout} from '@loki/setup-checkout';
-import {test, expect} from '@loki/test';
+import {test} from '@loki/test';
 import coreConfig from '@loki-checkout/config';
 import merge from '@loki/util/merge';
+import {configure} from './helpers/core-objects';
 
 const themes = [
     {name: 'Luma', theme: 'Magento/luma'},
@@ -19,8 +19,8 @@ const captchaConfig = {
 };
 
 test.describe('payment rate limit', () => {
-    test.afterEach(async ({request}) => {
-        await postAction(request, 'configure', {config: {'customer/captcha/enable': 0}}, await bootstrapFormKey(request));
+    test.afterEach(async () => {
+        await configure({config: {'customer/captcha/enable': 0}});
     });
 
     for (const theme of themes) {

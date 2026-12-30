@@ -147,7 +147,7 @@ if (process.env.CHECKOUT_BENCHMARK === '1') {
         await expect(total).not.toHaveText(freeTotal);
         console.log('SWITCH ' + JSON.stringify({theme, run, ms: Math.round(performance.now() - start)}));
       } finally {
-        await configure(page, withTheme({}, theme, {config: {'carriers/freeshipping/active': 0}}));
+        await configure(withTheme({}, theme, {config: {'carriers/freeshipping/active': 0}}));
       }
     });
   }

@@ -87,8 +87,8 @@ test.describe('Billing address', function () {
 });
 
 test.describe('Billing address without same address toggle', function () {
-  test.afterEach(async function ({page}) {
-    await configure(page, {config: {'loki_checkout/fields/enable_same_as_billing': 1}});
+  test.afterEach(async function () {
+    await configure({config: {'loki_checkout/fields/enable_same_as_billing': 1}});
   });
 
   test('should hide the same address checkbox when disabled', async function ({page, context}) {

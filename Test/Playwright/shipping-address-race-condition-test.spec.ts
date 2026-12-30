@@ -77,7 +77,7 @@ for (const theme of THEMES) test.describe(`Delayed shipping updates (${theme})`,
       await expectBelgianQuote();
     } finally {
       release();
-      await configure(page, {config: {
+      await configure({config: {
         'loki_checkout/shipping/select_default_shipping_method': 0,
         'carriers/freeshipping/active': 0,
         'carriers/freeshipping/sallowspecific': 0,

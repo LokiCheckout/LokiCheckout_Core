@@ -56,7 +56,7 @@ for (const theme of THEMES) test.describe(`Shipping method totals (${theme})`, f
       await expect(status).toHaveText(`Grand Total: ${paidTotal}`);
       expect(await updates.jsonValue()).toEqual([freeMessage, `Grand Total: ${paidTotal}`]);
     } finally {
-      await configure(page, withTheme({}, theme, {
+      await configure(withTheme({}, theme, {
         config: {
           'carriers/freeshipping/active': 0,
           'carriers/freeshipping/free_shipping_subtotal': 0,
