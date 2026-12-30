@@ -9,6 +9,7 @@ use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\App\Response\Http as HttpResponse;
 use Magento\Framework\App\ResponseFactory;
 use Magento\Framework\Exception\NoSuchEntityException;
+use Magento\Framework\ObjectManager\ResetAfterRequestInterface;
 use Magento\Framework\UrlFactory;
 use Magento\Framework\View\Element\Block\ArgumentInterface;
 use Magento\Quote\Api\CartRepositoryInterface;
@@ -21,7 +22,7 @@ use Loki\Components\Exception\RedirectException;
 use Loki\Components\Util\Ajax;
 use Magento\Store\Model\ScopeInterface;
 
-class CheckoutState implements ArgumentInterface
+class CheckoutState implements ArgumentInterface, ResetAfterRequestInterface
 {
     private int $quoteId = 0;
     private array $quotes = [];
@@ -48,6 +49,12 @@ class CheckoutState implements ArgumentInterface
     {
         $this->quotes = [];
         $this->totals = null;
+    }
+
+    public function _resetState(): void
+    {
+        $this->defaultCountryId = null;
+        $this->defaultCountryIdLoaded = false;
     }
 
     public function setQuoteId(int $quoteId): void

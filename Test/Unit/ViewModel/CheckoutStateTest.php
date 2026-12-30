@@ -153,6 +153,24 @@ final class CheckoutStateTest extends TestCase
         self::assertSame('NL', $secondQuote->getBillingAddress()->getCountryId());
     }
 
+    public function testDefaultCountryIsReadAgainAfterTheStateIsReset(): void
+    {
+        $this->scopeConfig->expects(self::exactly(2))->method('getValue')->willReturnOnConsecutiveCalls('NL', 'BE');
+        $firstQuote = $this->createQuote('', '');
+        $secondQuote = $this->createQuote('', '', 43);
+
+        $this->checkoutState->setQuote($firstQuote);
+        $this->checkoutState->getQuote();
+        $this->checkoutState->_resetState();
+        $this->checkoutState->reset();
+        $this->checkoutState->setQuoteId(43);
+        $this->checkoutState->setQuote($secondQuote);
+        $this->checkoutState->getQuote();
+
+        self::assertSame('NL', $firstQuote->getBillingAddress()->getCountryId());
+        self::assertSame('BE', $secondQuote->getBillingAddress()->getCountryId());
+    }
+
     private function createQuote(string $shippingCountryId, string $billingCountryId, int $id = self::QUOTE_ID): Quote
     {
         $quote = $this->createMock(Quote::class);
