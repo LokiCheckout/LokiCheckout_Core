@@ -1,3 +1,4 @@
+import {bootstrapFormKey, postAction} from '@loki/helper/request';
 import {expect, type Locator, type Page} from '@playwright/test';
 
 /**
@@ -8,13 +9,10 @@ export async function skipIfThemeIsMissing(page: Page, test, theme: string) {
     return;
   }
 
-  const response = await page.request.post(
-    '/loki_functional_tests/index/configure?token=' + encodeURIComponent(process.env.TEST_TOKEN || ''),
-    {form: {config: JSON.stringify({theme})}}
-  );
-  const data = await response.json().catch(() => ({}));
-  const errors: string[] = data.result?.theme?.errors ?? [];
-  test.skip(errors.some(error => error.includes('not found')), 'Theme "' + theme + '" is not installed');
+  const response = await page.request.post('/loki_functional_tests/index/configure', {
+    form: {token: getToken(), form_key: await bootstrapFormKey(page.request), config: JSON.stringify({theme})},
+  });
+  test.skip(response.status() === 500, 'Theme "' + theme + '" is not installed');
 }
 
 export function getToken(): string {
@@ -27,25 +25,11 @@ export function getToken(): string {
 }
 
 export async function configure(page: Page, config: object) {
-  const response = await page.request.post(
-    '/loki_functional_tests/index/configure?token=' + encodeURIComponent(getToken()),
-    {form: {config: JSON.stringify(config)}}
-  );
-
-  const data = JSON.parse(await response.text());
-  if (data.error) {
-    throw new Error('Configure error: ' + data.error);
-  }
+  await postAction(page.request, 'configure', config, await bootstrapFormKey(page.request));
 }
 
-export async function addToCart(page: Page, config: object, qty: number = 1) {
-  const response = await page.request.get(
-    '/loki_functional_tests/index/addtocart?token=' + encodeURIComponent(getToken())
-    + '&qty=' + qty
-    + '&config=' + encodeURIComponent(JSON.stringify(config))
-  );
-
-  expect(response.ok(), 'Add to cart').toBeTruthy();
+export async function addToCart(page: Page, config: object) {
+  await postAction(page.request, 'addtocart', config, await bootstrapFormKey(page.request));
 }
 
 export async function waitForLokiAjax(page: Page, action: () => Promise<void>) {

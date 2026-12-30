@@ -1,4 +1,5 @@
 import {PaymentMethod, PlaceOrderButton, SuccessPage} from '@loki-checkout/checkout-objects';
+import {bootstrapFormKey, postAction} from '@loki/helper/request';
 import {setupCheckout} from '@loki/setup-checkout';
 import {test, expect} from '@loki/test';
 import coreConfig from '@loki-checkout/config';
@@ -18,12 +19,8 @@ const captchaConfig = {
 };
 
 test.describe('payment rate limit', () => {
-    test.afterEach(async ({page}) => {
-        const response = await page.request.post(
-            '/loki_functional_tests/index/configure?token=' + encodeURIComponent(process.env.TEST_TOKEN ?? ''),
-            {form: {config: JSON.stringify({config: {'customer/captcha/enable': 0}})}}
-        );
-        expect(response.status()).toBe(200);
+    test.afterEach(async ({request}) => {
+        await postAction(request, 'configure', {config: {'customer/captcha/enable': 0}}, await bootstrapFormKey(request));
     });
 
     for (const theme of themes) {
