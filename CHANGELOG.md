@@ -6,6 +6,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.10.0] - 31 December 2026
+### Changed
+- **Breaking:** Magento 2.4.7 or newer is required.
+
+### Fixed
+- Show the address VAT ID field when Magento's "Show VAT Number on Storefront" setting is on, and ignore submitted VAT ID values when the field is disabled.
+- Check date of birth age limits against calendar birthdays, so leap days no longer let customers pass the minimum age early.
+- Read the default country again for every request, so long-running application processes don't reuse a value from an earlier request or store view.
+- Trim surrounding whitespace from the fourth street line.
+- Give the same result when sanitizing values with whitespace around or between stripped tags.
+
 ## [2.9.6] - 29 December 2026
 ### Fixed
 - Require shoppers to confirm their order after returning from a payment provider. Opening the return URL no longer places the order.
