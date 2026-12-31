@@ -11,6 +11,10 @@ class VatIdViewModel extends AddressFieldViewModel
     #[Override]
     public function isAllowRendering(): bool
     {
+        if (false === $this->isVatIdEnabled()) {
+            return false;
+        }
+
         if (false === $this->getContext()->getModuleConfig()->enableVatIdOnlyForCompany()) {
             return parent::isAllowRendering();
         }
@@ -35,5 +39,16 @@ class VatIdViewModel extends AddressFieldViewModel
         }
 
         return parent::isRequired();
+    }
+
+    /**
+     * Magento shows the address VAT number with "Show VAT Number on Storefront"; "Show Tax/VAT Number" is kept as well
+     */
+    private function isVatIdEnabled(): bool
+    {
+        $scopeConfig = $this->getContext()->getScopeConfig();
+
+        return $scopeConfig->isSetFlag('customer/address/taxvat_show', ScopeInterface::SCOPE_STORE)
+            || $scopeConfig->isSetFlag('customer/create_account/vat_frontend_visibility', ScopeInterface::SCOPE_STORE);
     }
 }
