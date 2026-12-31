@@ -200,6 +200,15 @@ class Config implements ArgumentInterface
         return (bool)$this->getValue('loki_checkout/fields/enable_same_as_billing');
     }
 
+    /**
+     * Magento shows the address VAT number with "Show VAT Number on Storefront"; "Show Tax/VAT Number" is kept as well
+     */
+    public function isVatIdEnabled(): bool
+    {
+        return (bool)$this->getValue('customer/address/taxvat_show')
+            || (bool)$this->getValue('customer/create_account/vat_frontend_visibility');
+    }
+
     public function enableVatIdOnlyForCompany(): bool
     {
         return (bool)$this->getValue('loki_checkout/fields/enable_vat_id_only_for_company');

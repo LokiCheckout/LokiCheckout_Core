@@ -21,10 +21,15 @@ final class VatIdStorefrontVisibilityPageTest extends LokiCheckoutTestCase
     #[ConfigFixture('customer/address/taxvat_show', '', 'store', 'default')]
     #[ConfigFixture('customer/create_account/vat_frontend_visibility', '1', 'store', 'default')]
     #[ConfigFixture('loki_checkout/fields/enable_vat_id_only_for_company', '0', 'store', 'default')]
+    #[ConfigFixture('loki_checkout/general/theme', 'onestep', 'store', 'default')]
+    #[ConfigFixture('loki_checkout/fields/enable_same_as_billing', '0', 'store', 'default')]
     public function testVatIdIsShownWithStorefrontVisibility(): void
     {
         $this->dispatchToCheckout();
 
-        $this->assertComponentsOnPage(['loki-checkout.shipping.address.vat_id']);
+        $this->assertComponentsOnPage([
+            'loki-checkout.shipping.address.vat_id',
+            'loki-checkout.billing.address.vat_id',
+        ]);
     }
 }

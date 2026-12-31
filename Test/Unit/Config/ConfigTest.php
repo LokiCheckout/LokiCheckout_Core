@@ -12,8 +12,10 @@ use Magento\Checkout\Model\Session;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\Module\Manager;
 use Magento\Framework\View\Element\Template;
+use Magento\Store\Model\ScopeInterface;
 use Magento\Quote\Model\Quote;
 use Magento\Quote\Model\Quote\Address;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -72,5 +74,37 @@ class ConfigTest extends TestCase
         $block->setData('grid_layout', 'default_grid');
         $layouts['default_grid'] = new GridLayout('default_grid', 'Updated', 99, 6, 6, [$updatedGrid]);
         self::assertSame($updatedGrid, $config->getGrid($block));
+    }
+
+    #[DataProvider('getVatIdSettings')]
+    public function testIsVatIdEnabled(string $taxvatShow, string $storefrontVisibility, bool $expected): void
+    {
+        $scopeConfig = $this->createStub(ScopeConfigInterface::class);
+        $scopeConfig->method('getValue')->willReturnMap([
+            ['customer/address/taxvat_show', ScopeInterface::SCOPE_STORE, null, $taxvatShow],
+            ['customer/create_account/vat_frontend_visibility', ScopeInterface::SCOPE_STORE, null, $storefrontVisibility],
+        ]);
+
+        $config = new Config(
+            $this->createStub(CheckoutState::class),
+            $scopeConfig,
+            $this->createStub(Manager::class),
+            $this->createStub(XmlConfig::class),
+            new LayoutConfig(),
+        );
+
+        $this->assertSame($expected, $config->isVatIdEnabled());
+    }
+
+    public static function getVatIdSettings(): array
+    {
+        return [
+            ['', '0', false],
+            ['0', '0', false],
+            ['opt', '0', true],
+            ['req', '0', true],
+            ['', '1', true],
+            ['req', '1', true],
+        ];
     }
 }

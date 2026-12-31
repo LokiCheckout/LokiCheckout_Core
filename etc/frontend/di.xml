@@ -43,6 +43,9 @@
         <plugin
             name="LokiCheckout_Core::redirectEmptyQuoteAfterRepositoryDispatch"
             type="LokiCheckout\Core\Plugin\RedirectEmptyQuoteAfterRepositoryDispatchPlugin"/>
+        <plugin
+            name="LokiCheckout_Core::skipDisabledVatIdDispatch"
+            type="LokiCheckout\Core\Plugin\SkipDisabledVatIdDispatchPlugin"/>
     </type>
 
     <type name="LokiCheckout\Core\Component\Checkout\Shipping\ShippingMethods\ShippingMethodsRepository">
