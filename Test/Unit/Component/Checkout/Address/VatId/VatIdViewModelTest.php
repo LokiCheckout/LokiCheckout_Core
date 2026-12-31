@@ -2,8 +2,8 @@
 
 namespace LokiCheckout\Core\Test\Unit\Component\Checkout\Address\VatId;
 
+use Loki\Components\Component\AbstractComponentContext;
 use Loki\Components\Component\ComponentInterface;
-use Loki\Components\Test\Unit\Mock\ComponentContextMock;
 use LokiCheckout\Core\Component\Checkout\Address\VatId\VatIdViewModel;
 use LokiCheckout\Core\Config\Config;
 use LokiCheckout\Core\Util\Component\AddressStateProvider;
@@ -15,8 +15,6 @@ use PHPUnit\Framework\TestCase;
 
 final class VatIdViewModelTest extends TestCase
 {
-    use ComponentContextMock;
-
     #[DataProvider('getRenderingCases')]
     public function testIsAllowRendering(bool $enabled, bool $onlyForCompany, ?string $company, bool $expected): void
     {
@@ -69,10 +67,10 @@ final class VatIdViewModelTest extends TestCase
         $addressStateProvider->method('getAddressState')->willReturn($addressState);
 
         $component = $this->createMock(ComponentInterface::class);
-        $component->method('getContext')->willReturn($this->getComponentContextMock([
-            'getModuleConfig' => $config,
-            'getScopeConfig' => $scopeConfig,
-            'getAddressStateProvider' => $addressStateProvider,
+        $component->method('getContext')->willReturn(new AbstractComponentContext([], [
+            'moduleConfig' => $config,
+            'scopeConfig' => $scopeConfig,
+            'addressStateProvider' => $addressStateProvider,
         ]));
 
         $block = $this->getMockBuilder(Template::class)
