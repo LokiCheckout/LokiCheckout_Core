@@ -27,6 +27,7 @@ for (const theme of THEMES) test.describe(`logged-in customer (${theme})`, funct
       config: {
         'carriers/flatrate/active': 1,
         'carriers/flatrate/price': 5,
+        'carriers/flatrate/type': 'O',
         'carriers/freeshipping/active': 1,
         'carriers/freeshipping/free_shipping_subtotal': 0,
       },
@@ -62,6 +63,7 @@ for (const theme of THEMES) test.describe(`logged-in customer (${theme})`, funct
         config: {
           'carriers/freeshipping/active': 0,
           'carriers/freeshipping/free_shipping_subtotal': 0,
+          'carriers/flatrate/type': 'I',
         },
       }));
     }
